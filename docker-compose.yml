@@ -1,0 +1,17 @@
+name: job-match   # keep this line even if the project or folder is renamed
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: fitproof
+      POSTGRES_PASSWORD: fitproof   # local development only
+      POSTGRES_DB: fitproof
+    ports:
+      - "127.0.0.1:5433:5432"       # 5433 so it won't clash with a Postgres you already have
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+volumes:
+  dbdata:
