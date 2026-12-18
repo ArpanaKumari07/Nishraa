@@ -4,6 +4,7 @@ import os
 import psycopg
 from dotenv import load_dotenv
 from fastembed import TextEmbedding
+from openai import OpenAI
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 _model: TextEmbedding | None = None
@@ -26,3 +27,14 @@ def get_conn() -> psycopg.Connection:
     """Open a Postgres connection using DATABASE_URL from .env."""
     load_dotenv()
     return psycopg.connect(os.environ["DATABASE_URL"])
+
+
+def get_llm() -> OpenAI:
+    """Build the OpenAI client from .env with timeout=30 and max_retries=3."""
+    load_dotenv()
+    return OpenAI(
+        api_key=os.environ["LLM_API_KEY"],
+        base_url=os.environ["LLM_BASE_URL"],
+        timeout=30,
+        max_retries=3,
+    )

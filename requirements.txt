@@ -3,3 +3,4 @@ pydantic
 python-dotenv
 psycopg[binary]
 fastembed
+pypdf

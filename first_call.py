@@ -2,8 +2,9 @@
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
 from pydantic import BaseModel, Field
+
+from common import get_llm
 
 load_dotenv()
 
@@ -17,10 +18,7 @@ class Profile(BaseModel):
     dealbreakers: list[str] = Field(description="Things the person refuses")
 
 
-client = OpenAI(
-    api_key=os.environ["LLM_API_KEY"],
-    base_url=os.environ["LLM_BASE_URL"],
-)
+client = get_llm()
 
 
 def extract_profile(text: str) -> Profile:
