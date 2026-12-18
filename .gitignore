@@ -4,3 +4,4 @@ __pycache__/
 data/
 AGENTS.md
 BLOCK-*.md
+test_llm.py
