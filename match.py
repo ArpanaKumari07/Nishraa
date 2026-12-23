@@ -32,6 +32,15 @@ def has_dealbreaker(job: dict, description: str, dealbreakers: list[str]) -> boo
             return True
     return False
 
+def limit_per_company(jobs, max_per=2):
+    counts = {}
+    kept = []
+    for job in jobs:
+        key = (job["company"] or "").lower().replace(" ", "")
+        if counts.get(key, 0) < max_per:
+            kept.append(job)
+            counts[key] = counts.get(key, 0) + 1
+    return kept
 
 def find_matches(profile: Profile, limit: int = 20) -> list[dict]:
     """Search for matching jobs and remove any that contain a dealbreaker."""
@@ -44,10 +53,11 @@ def find_matches(profile: Profile, limit: int = 20) -> list[dict]:
     for job in candidates:
         desc = descriptions.get(job["id"], "")
         if not has_dealbreaker(job, desc, profile.dealbreakers):
+            job["description"] = desc          
             matches.append(job)
-            if len(matches) >= limit:
-                break
-    return matches
+
+    matches = limit_per_company(matches)       
+    return matches[:limit]                     
 
 
 def main() -> None:
@@ -76,3 +86,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
