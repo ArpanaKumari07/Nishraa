@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from pydantic import BaseModel, Field
 from first_call import client
@@ -50,7 +51,11 @@ def rerank(profile, jobs):
         ],
         response_format=Verdicts,
     )
-    return resp.choices[0].message.parsed.verdicts
+    parsed = resp.choices[0].message.parsed
+    if parsed is None:
+        print("Error: the model did not return valid verdicts. Please try again.")
+        sys.exit(1)
+    return parsed.verdicts
 
 
 def clean(text):
@@ -88,7 +93,7 @@ def check_verdicts(verdicts, jobs):
 def is_senior(title):
     title = (title or "").lower()
     for word in SENIOR_WORDS:
-        if word in title:
+        if re.search(rf"\b{re.escape(word)}\b", title):
             return True
     return False
 
