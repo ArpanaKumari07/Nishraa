@@ -1,0 +1,102 @@
+{
+  "annamcabee/Block-Chain": {
+    "scores": {
+      "design": 3,
+      "edge_cases": 2,
+      "tests": 1,
+      "docs": 1
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "ArpanaKumari07/MemoraX": {
+    "scores": {
+      "design": 5,
+      "edge_cases": 4,
+      "tests": null,
+      "docs": 5
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "rolandying/FusionLane": {
+    "scores": {
+      "design": 3,
+      "edge_cases": 2,
+      "tests": null,
+      "docs": 3
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "electrodejs/deprecated-electrode-demo-index": {
+    "scores": {
+      "design": 3,
+      "edge_cases": 2,
+      "tests": 2,
+      "docs": 3
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "onclave/NSGA-II": {
+    "scores": {
+      "design": 4,
+      "edge_cases": 4,
+      "tests": 3,
+      "docs": 5
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "AprilYapingZhang/Seq2SeqAdapt": {
+    "scores": {
+      "design": 4,
+      "edge_cases": 4,
+      "tests": null,
+      "docs": 4
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "saymedia/angularjs-dynamic-form": {
+    "scores": {
+      "design": 4,
+      "edge_cases": 3,
+      "tests": 3,
+      "docs": 4
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "typpo/chartjs-to-image": {
+    "scores": {
+      "design": 4,
+      "edge_cases": 3,
+      "tests": 5,
+      "docs": 5
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "open-telemetry/opentelemetry-ecosystem-explorer": {
+    "scores": {
+      "design": 5,
+      "edge_cases": 5,
+      "tests": 5,
+      "docs": 5
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "Adii-45/Tic-Tae-Toe-JS": {
+    "scores": {
+      "design": 3,
+      "edge_cases": 3,
+      "tests": null,
+      "docs": null
+    },
+    "error": null,
+    "evidence_dropped": 0
+  }
+}

@@ -4,10 +4,11 @@ import sys
 from typing import Literal
 
 from openai import APIError, RateLimitError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from agent import inspect_repo
 from common import get_llm
+from questions import Question, generate_questions, verify_questions
 
 AREAS = ("design", "edge_cases", "tests", "docs")
 
@@ -135,6 +136,18 @@ def print_report(report: Report, dropped: int) -> None:
     print(f"\nEvidence dropped: {dropped}")
 
 
+def print_questions(questions: list[Question], dropped: int) -> None:
+    print("\n=== Interview Questions ===")
+    if not questions:
+        print("(no verified questions)")
+    for idx, q in enumerate(questions, start=1):
+        print(f"\n{idx}. {q.question}")
+        print(f"   Source: {q.file}:{q.start_line}-{q.end_line}")
+        for point in q.good_answer_mentions:
+            print(f"   - {point}")
+    print(f"\nQuestions dropped: {dropped}")
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         print("Usage: .venv\\Scripts\\python evidence.py owner/name")
@@ -147,15 +160,21 @@ def main() -> None:
             print(data["error"])
             sys.exit(1)
         raw_report = score_repo(data)
+        report, dropped = verify_report(raw_report, data["read_files"])
+        raw_questions = generate_questions(data, report)
+        questions, questions_dropped = verify_questions(raw_questions, data["read_files"])
     except RateLimitError:
         print("Error: LLM rate limit hit. Please wait a moment and try again.")
         sys.exit(1)
     except APIError as exc:
         print(f"Error: LLM API request failed ({exc.__class__.__name__}).")
         sys.exit(1)
+    except (ValidationError, RuntimeError) as exc:
+        print(f"Error: invalid response from LLM ({exc.__class__.__name__}).")
+        sys.exit(1)
 
-    report, dropped = verify_report(raw_report, data["read_files"])
     print_report(report, dropped)
+    print_questions(questions, questions_dropped)
 
 
 if __name__ == "__main__":
