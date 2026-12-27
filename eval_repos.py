@@ -13,6 +13,7 @@ from evidence import AREAS, score_repo, verify_report
 
 LABELS_PATH = os.path.join("eval", "repo_labels.csv")
 CACHE_PATH = os.path.join("eval", "agent_scores.json")
+RERUN_PATH = os.path.join("eval", "rerun_scores.json")
 SLEEP_SECONDS = 3
 
 
@@ -54,18 +55,24 @@ def evaluate_repo(repo: str) -> dict:
     try:
         data = inspect_repo(repo)
         if data.get("error"):
-            return {"scores": {}, "error": data["error"], "evidence_dropped": 0}
+            return {"scores": {}, "report": None, "error": data["error"], "evidence_dropped": 0}
         raw_report = score_repo(data)
         report, dropped = verify_report(raw_report, data["read_files"])
         return {
             "scores": {area.area: area.score for area in report.areas},
+            "report": report.model_dump(),
             "error": None,
             "evidence_dropped": dropped,
         }
     except RateLimitError:
-        return {"scores": {}, "error": "LLM rate limit hit", "evidence_dropped": 0}
+        return {"scores": {}, "report": None, "error": "LLM rate limit hit", "evidence_dropped": 0}
     except (APIError, ValidationError, RuntimeError) as exc:
-        return {"scores": {}, "error": f"LLM error ({exc.__class__.__name__})", "evidence_dropped": 0}
+        return {
+            "scores": {},
+            "report": None,
+            "error": f"LLM error ({exc.__class__.__name__})",
+            "evidence_dropped": 0,
+        }
 
 
 def compute_stats(labels: list[dict], cache: dict) -> tuple[dict, dict]:
@@ -170,20 +177,53 @@ def repo_disagreements(labels: list[dict], cache: list | dict) -> list[tuple[flo
     return ranked
 
 
+def _run_targeted_fresh(targets: list[str], cache: dict) -> None:
+    """Re-run specific repos into eval/rerun_scores.json without touching agent_scores.json."""
+    rerun_cache = load_cache(RERUN_PATH)
+    for idx, repo in enumerate(targets):
+        if idx > 0:
+            time.sleep(SLEEP_SECONDS)
+        print(f"\n[fresh {idx + 1}/{len(targets)}] Evaluating {repo}...")
+        rerun_cache[repo] = evaluate_repo(repo)
+        save_cache(RERUN_PATH, rerun_cache)
+
+    print("\n=== Old Score vs New Score ===")
+    for repo in targets:
+        old_scores = cache.get(repo, {}).get("scores", {})
+        new_entry = rerun_cache.get(repo, {})
+        if new_entry.get("error"):
+            print(f"\n{repo}: ERROR -> {new_entry['error']}")
+            continue
+        new_scores = new_entry.get("scores", {})
+        changed = False
+        print(f"\n{repo}:")
+        for area in AREAS:
+            old_val = old_scores.get(area)
+            new_val = new_scores.get(area)
+            marker = " (changed)" if old_val != new_val else ""
+            if old_val != new_val:
+                changed = True
+            print(f"  {area:<10} old={old_val}  new={new_val}{marker}")
+        print(f"  Changed: {'YES' if changed else 'NO'}")
+
+
 def main() -> None:
     args = sys.argv[1:]
     fresh_all = "--fresh" in args and len(args) == 1
-    fresh_targets = {a for a in args if a != "--fresh"} if "--fresh" in args else set()
+    fresh_targets = [a for a in args if a != "--fresh"] if "--fresh" in args else []
 
     labels = load_labels(LABELS_PATH)
     cache = load_cache(CACHE_PATH)
+
+    if fresh_targets:
+        _run_targeted_fresh(fresh_targets, cache)
+        return
 
     ran_any = False
     for idx, item in enumerate(labels, start=1):
         repo = item["repo"]
         should_run = (
             fresh_all
-            or repo in fresh_targets
             or repo not in cache
             or bool(cache[repo].get("error"))
         )

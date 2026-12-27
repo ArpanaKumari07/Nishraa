@@ -1,0 +1,145 @@
+{
+  "Adii-45/Tic-Tae-Toe-JS": {
+    "scores": {
+      "design": 3,
+      "edge_cases": 2,
+      "tests": null,
+      "docs": null
+    },
+    "report": {
+      "repo": "Adii-45/Tic-Tae-Toe-JS",
+      "areas": [
+        {
+          "area": "design",
+          "score": 3,
+          "evidence": [
+            {
+              "file": "main1.js",
+              "start_line": 12,
+              "end_line": 21,
+              "note": "Defines winning combinations for the tic-tac-toe game"
+            },
+            {
+              "file": "style.css",
+              "start_line": 39,
+              "end_line": 51,
+              "note": "Uses CSS grid for laying out the game board"
+            }
+          ],
+          "summary": "Clean and straightforward implementation of a web-based Tic-Tac-Toe game using HTML, CSS, and vanilla JavaScript."
+        },
+        {
+          "area": "edge_cases",
+          "score": 2,
+          "evidence": [
+            {
+              "file": "main1.js",
+              "start_line": 26,
+              "end_line": 32,
+              "note": "Checks if a box is null before allowing a move"
+            },
+            {
+              "file": "main1.js",
+              "start_line": 87,
+              "end_line": 91,
+              "note": "Handles invalid or empty initial turn prompts gracefully by falling back to X"
+            }
+          ],
+          "summary": "Covers basic move validation and draw detection, but lacks thorough input sanitization for prompts and advanced state checks."
+        },
+        {
+          "area": "tests",
+          "score": null,
+          "evidence": [],
+          "summary": "Not enough evidence."
+        },
+        {
+          "area": "docs",
+          "score": null,
+          "evidence": [],
+          "summary": "Not enough evidence."
+        }
+      ]
+    },
+    "error": null,
+    "evidence_dropped": 0
+  },
+  "ArpanaKumari07/MemoraX": {
+    "scores": {
+      "design": 4,
+      "edge_cases": 4,
+      "tests": null,
+      "docs": 5
+    },
+    "report": {
+      "repo": "ArpanaKumari07/MemoraX",
+      "areas": [
+        {
+          "area": "design",
+          "score": 4,
+          "evidence": [
+            {
+              "file": "backend/server.js",
+              "start_line": 35,
+              "end_line": 64,
+              "note": "Modular Express setup with clean CORS, body parsing, and organized API routes."
+            },
+            {
+              "file": "frontend/memora-x/src/App.jsx",
+              "start_line": 67,
+              "end_line": 102,
+              "note": "Clean router configuration with authentication wrappers and protected routes."
+            }
+          ],
+          "summary": "Well-structured full-stack architecture with clear separation of concerns between frontend services/components and backend controllers, models, and routes."
+        },
+        {
+          "area": "edge_cases",
+          "score": 4,
+          "evidence": [
+            {
+              "file": "backend/server.js",
+              "start_line": 66,
+              "end_line": 76,
+              "note": "Centralized error handling middleware and robust 404 route handling."
+            },
+            {
+              "file": "frontend/memora-x/src/App.jsx",
+              "start_line": 36,
+              "end_line": 65,
+              "note": "Proper loading states and graceful fallback handling during authentication checks."
+            }
+          ],
+          "summary": "Handles basic asynchronous errors and authentication loading states effectively, though deeper validation tests could improve edge case resilience."
+        },
+        {
+          "area": "tests",
+          "score": null,
+          "evidence": [],
+          "summary": "Not enough evidence."
+        },
+        {
+          "area": "docs",
+          "score": 5,
+          "evidence": [
+            {
+              "file": "README.md",
+              "start_line": 1,
+              "end_line": 30,
+              "note": "Detailed project overview, problem statement, and core feature breakdown."
+            },
+            {
+              "file": "README.md",
+              "start_line": 145,
+              "end_line": 260,
+              "note": "Comprehensive project directory layout mapping both backend and frontend structure."
+            }
+          ],
+          "summary": "Exceptionally thorough documentation including feature breakdowns, tech stacks, project structure, and environment variable configurations."
+        }
+      ]
+    },
+    "error": null,
+    "evidence_dropped": 0
+  }
+}
