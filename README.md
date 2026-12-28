@@ -2,6 +2,8 @@
 
 Finds jobs that fit a person, explains why with quotes, shows proof of their skill from their GitHub code, and lets logged-in users save their results to History.
 
+Live site: **https://nishraa.onrender.com** *(the first load can take about 1 minute because the free server sleeps).*
+
 ## Start (one command)
 
 Needs Docker Desktop (open and running).

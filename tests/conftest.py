@@ -8,13 +8,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Point tests at fitproof_test (never the real database) and enforce *_test suffix.
-_raw_url = os.environ.get("DATABASE_URL", "postgresql://fitproof:fitproof@127.0.0.1:5433/fitproof")
+# Tests wipe tables, so they ignore DATABASE_URL (Neon) and use the local Docker database.
+_raw_url = os.environ.get("TEST_DATABASE_URL", "postgresql://fitproof:fitproof@127.0.0.1:5433/fitproof")
 _parsed = urlparse(_raw_url)
 _db_name = _parsed.path.lstrip("/")
 if not _db_name.endswith("_test"):
     _db_name = "fitproof_test"
-    os.environ["DATABASE_URL"] = urlunparse(_parsed._replace(path=f"/{_db_name}"))
+os.environ["DATABASE_URL"] = urlunparse(_parsed._replace(path=f"/{_db_name}"))
 
 if not os.environ["DATABASE_URL"].rsplit("/", 1)[-1].endswith("_test"):
     raise RuntimeError("Refusing to run tests against a non-_test database!")

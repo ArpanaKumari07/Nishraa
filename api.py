@@ -1,5 +1,6 @@
 """FastAPI backend for Nishraa: auth, history, job matching, GitHub evidence, and static React serving."""
 from contextlib import asynccontextmanager
+import ipaddress
 import json
 import logging
 import os
@@ -49,6 +50,7 @@ USER_LIMIT_PER_HOUR = 10
 GUEST_DAILY_LIMIT = 2
 GUEST_WINDOW_SECONDS = 86400
 GLOBAL_LIMIT_PER_HOUR = 60
+GLOBAL_LIMIT_PER_DAY = int(os.environ.get("GLOBAL_LIMIT_PER_DAY", "100"))
 RATE_WINDOW_SECONDS = 3600
 SIGNUP_LIMIT_PER_HOUR = 5
 LOGIN_FAIL_LIMIT = 5
@@ -63,6 +65,7 @@ _rate_lock = threading.Lock()
 _user_hits: dict[int, list[float]] = {}
 _guest_hits: dict[tuple[str, str], list[float]] = {}
 _global_hits: list[float] = []
+_global_daily_hits: list[float] = []
 _signup_hits: dict[str, list[float]] = {}
 _login_fails: dict[str, list[float]] = {}
 
@@ -131,6 +134,14 @@ def _prune(timestamps: list[float], now: float, window: int = RATE_WINDOW_SECOND
 
 
 def _client_ip(request: Request) -> str:
+    header_name = (os.environ.get("CLIENT_IP_HEADER") or "").strip()
+    if header_name:
+        raw = (request.headers.get(header_name) or "").strip()
+        if raw and "," not in raw:
+            try:
+                return str(ipaddress.ip_address(raw))
+            except ValueError:
+                pass
     return request.client.host if request.client else "unknown"
 
 
@@ -177,15 +188,22 @@ def _clear_login_fails(key: str) -> None:
 
 
 def _acquire_request_slot(user: dict | None, ip: str, kind: str) -> float:
-    """Atomically check and count global + user (hourly) or guest (daily per kind) limits."""
+    """Atomically check all limits before counting, then record global + user/guest hits."""
     now = time.monotonic()
     with _rate_lock:
-        global _global_hits
+        global _global_hits, _global_daily_hits
         _global_hits = _prune(_global_hits, now, RATE_WINDOW_SECONDS)
         if len(_global_hits) >= GLOBAL_LIMIT_PER_HOUR:
             raise HTTPException(
                 status_code=429,
                 detail="Global hourly request limit reached. Please try again later.",
+            )
+
+        _global_daily_hits = _prune(_global_daily_hits, now, GUEST_WINDOW_SECONDS)
+        if len(_global_daily_hits) >= GLOBAL_LIMIT_PER_DAY:
+            raise HTTPException(
+                status_code=429,
+                detail="Nishraa has reached its limit for today. Please try again tomorrow.",
             )
 
         if user is not None:
@@ -212,6 +230,7 @@ def _acquire_request_slot(user: dict | None, ip: str, kind: str) -> float:
             _guest_hits[key] = hits
 
         _global_hits.append(now)
+        _global_daily_hits.append(now)
     return now
 
 

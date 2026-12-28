@@ -23,6 +23,7 @@ client = TestClient(api.app)
 def reset_rate_limits() -> None:
     """Clear in-memory rate limit buckets and client cookies before each test."""
     api._global_hits.clear()
+    api._global_daily_hits.clear()
     api._user_hits.clear()
     api._guest_hits.clear()
     api._signup_hits.clear()
@@ -715,3 +716,99 @@ def test_failed_ai_refunds_guest_try_but_keeps_global_limit(monkeypatch) -> None
         r_4th = client.post("/api/evidence", json={"repo": "a/b"})
         assert r_4th.status_code == 429
         assert "Global" in r_4th.json()["detail"]
+
+
+def test_client_ip_header_validation(monkeypatch) -> None:
+    fake_report = Report(
+        repo="a/b",
+        areas=[AreaScore(area=a, score=None, evidence=[], summary="Not enough evidence.") for a in ("design", "edge_cases", "tests", "docs")],
+    )
+    with (
+        patch.object(api, "inspect_repo", return_value={"repo": "a/b", "read_files": {}, "file_texts": {}, "error": None, "llm_calls": 1}),
+        patch.object(api, "score_repo", return_value=fake_report),
+    ):
+        # Empty CLIENT_IP_HEADER ignores forwarded headers (both requests share testclient IP).
+        monkeypatch.setenv("CLIENT_IP_HEADER", "")
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "1.1.1.1"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "2.2.2.2"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "3.3.3.3"}).status_code == 429
+
+        # Configured CLIENT_IP_HEADER accepts a single valid IP per visitor.
+        api._guest_hits.clear()
+        api._global_hits.clear()
+        api._global_daily_hits.clear()
+        monkeypatch.setenv("CLIENT_IP_HEADER", "True-Client-IP")
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "1.1.1.1"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "1.1.1.1"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "1.1.1.1"}).status_code == 429
+        # Different valid IP has its own guest quota.
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "2.2.2.2"}).status_code == 200
+
+        # Comma-separated or invalid header values fall back to request.client.host.
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "4.4.4.4, 5.5.5.5"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "not-an-ip"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "6.6.6.6, 7.7.7.7"}).status_code == 429
+
+
+def test_global_daily_limit_rules(monkeypatch) -> None:
+    monkeypatch.setattr(api, "GLOBAL_LIMIT_PER_DAY", 3)
+    monkeypatch.setenv("CLIENT_IP_HEADER", "True-Client-IP")
+    fake_report = Report(
+        repo="a/b",
+        areas=[AreaScore(area=a, score=None, evidence=[], summary="Not enough evidence.") for a in ("design", "edge_cases", "tests", "docs")],
+    )
+
+    with (
+        patch.object(api, "inspect_repo", return_value={"repo": "a/b", "read_files": {}, "file_texts": {}, "error": None, "llm_calls": 1}),
+        patch.object(api, "score_repo", return_value=fake_report),
+    ):
+        # Guest 1 uses 2 tries -> 2/3 daily hits used.
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "10.0.0.1"}).status_code == 200
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "10.0.0.1"}).status_code == 200
+        # Blocked by guest limit -> must NOT consume the 3rd daily hit.
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "10.0.0.1"}).status_code == 429
+        assert len(api._global_daily_hits) == 2
+
+    # Failed AI call (502) from Guest 2 still counts toward daily limit (3/3), while refunding Guest 2's try.
+    with patch.object(api, "inspect_repo", side_effect=RuntimeError("AI down")):
+        assert client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "10.0.0.2"}).status_code == 502
+    assert len(api._global_daily_hits) == 3
+    assert len(api._guest_hits.get(("10.0.0.2", "evidence"), [])) == 0
+
+    # Next request from Guest 2 hits the site-wide daily limit with the exact friendly message.
+    r_daily = client.post("/api/evidence", json={"repo": "a/b"}, headers={"True-Client-IP": "10.0.0.2"})
+    assert r_daily.status_code == 429
+    assert r_daily.json()["detail"] == "Nishraa has reached its limit for today. Please try again tomorrow."
+
+
+def test_argon2_semaphore_limits_concurrency(monkeypatch) -> None:
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import auth
+
+    assert auth._argon2_sem._value == 2
+    active = 0
+    peak = 0
+    count_lock = threading.Lock()
+
+    class SlowHasher:
+        def hash(self, pw: str) -> str:
+            nonlocal active, peak
+            with count_lock:
+                active += 1
+                peak = max(peak, active)
+            time.sleep(0.05)
+            with count_lock:
+                active -= 1
+            return "hashed-" + pw
+
+        def verify(self, h: str, pw: str) -> bool:
+            return True
+
+    monkeypatch.setattr(auth, "_ph", SlowHasher())
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(auth.hash_password, ["pw123456"] * 6))
+    assert results == ["hashed-pw123456"] * 6
+    assert peak == 2

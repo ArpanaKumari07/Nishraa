@@ -217,8 +217,8 @@ export default function FindJobs({ user, onSessionExpired, onNavigate }) {
 
             <p className="mt-2 text-xs text-muted">
               {user
-                ? "Your resume text is sent to an AI provider. The job results are saved in History, never your resume."
-                : "Your resume text is sent to an AI provider. Nothing is saved for guests."}
+                ? "Your resume text is sent to Google Gemini (remove your phone number and address first). Job results are saved in History, never your resume."
+                : "Your resume text is sent to Google Gemini (remove your phone number and address first). Nothing is saved for guests."}
             </p>
 
             <button

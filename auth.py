@@ -1,6 +1,7 @@
 """Password hashing (Argon2) and JWT cookie authentication helpers."""
 from datetime import datetime, timedelta, timezone
 import os
+import threading
 
 import jwt
 import psycopg
@@ -17,6 +18,8 @@ TOKEN_TTL_HOURS = 2
 MIN_SECRET_LEN = 32
 
 _ph = PasswordHasher()
+# Cap concurrent Argon2 operations at 2 to stay within 512 MB RAM on free-tier hosting.
+_argon2_sem = threading.Semaphore(2)
 # Pre-computed dummy hash so unknown-email login checks take similar time to real checks.
 DUMMY_HASH = _ph.hash("dummy-password-for-timing")
 
@@ -48,12 +51,14 @@ def validate_auth_config() -> None:
 
 
 def hash_password(password: str) -> str:
-    return _ph.hash(password)
+    with _argon2_sem:
+        return _ph.hash(password)
 
 
 def verify_password(password: str, password_hash: str) -> bool:
     try:
-        return _ph.verify(password_hash, password)
+        with _argon2_sem:
+            return _ph.verify(password_hash, password)
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         return False
 

@@ -9,3 +9,6 @@ test_llm.py
 *.htm
 frontend/node_modules/
 frontend/dist/
+.neon
+.env.local
+node_modules/

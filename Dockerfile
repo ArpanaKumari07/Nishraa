@@ -28,3 +28,5 @@ RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='se
 COPY --chown=appuser:appuser *.py schema.sql ./
 COPY --chown=appuser:appuser tests ./tests
 COPY --from=frontend-build --chown=appuser:appuser /frontend/dist ./frontend/dist
+
+CMD ["sh", "-c", "exec uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]
