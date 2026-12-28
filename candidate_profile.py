@@ -1,4 +1,5 @@
 """Extract a structured job-seeker Profile from a resume PDF and user wishes."""
+import io
 import os
 
 from pydantic import BaseModel, Field
@@ -21,14 +22,24 @@ class Profile(BaseModel):
     summary: str = Field(description="One-sentence summary of the candidate")
 
 
-def read_resume(path: str) -> str:
-    """Read text from all pages of a PDF resume; fail clearly if almost empty."""
-    reader = PdfReader(path)
-    pages = [(page.extract_text() or "").strip() for page in reader.pages]
+def read_resume(source: str | bytes) -> str:
+    """Read text from a PDF path or raw bytes; fail clearly on broken, locked, or scanned PDFs."""
+    stream = io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else source
+    try:
+        reader = PdfReader(stream)
+        if reader.is_encrypted:
+            if not reader.decrypt(""):
+                raise ValueError("Resume PDF is password-protected.")
+        pages = [(page.extract_text() or "").strip() for page in reader.pages]
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f"Could not read PDF resume ({exc.__class__.__name__}).") from exc
+
     text = "\n\n".join(p for p in pages if p)
     if len(text.strip()) < MIN_RESUME_CHARS:
         raise ValueError(
-            f"Resume text in {path!r} is almost empty (it may be a scanned image PDF)."
+            "Resume text is almost empty (it may be a scanned image PDF)."
         )
     return text
 

@@ -77,7 +77,7 @@ def _run_tool(name: str, args: dict, repo: str) -> tuple[str, str]:
     return name, f"Error: unknown tool '{name}'."
 
 
-def inspect_repo(repo: str) -> dict:
+def inspect_repo(repo: str, verbose: bool = True) -> dict:
     """Run the tool-calling loop on a GitHub repo and return notes + read files."""
     client = get_llm()
     messages: list[dict] = [
@@ -89,6 +89,7 @@ def inspect_repo(repo: str) -> dict:
     file_texts: dict[str, str] = {}
     commits_text = ""
     tool_calls_used = 0
+    llm_calls = 0
     final_notes = ""
     repo_error: str | None = None
 
@@ -98,6 +99,7 @@ def inspect_repo(repo: str) -> dict:
             messages=messages,
             tools=TOOLS,
         )
+        llm_calls += 1
         msg = resp.choices[0].message
         # Keep the assistant message unchanged so extra provider fields (e.g. thought signatures) are preserved.
         messages.append(msg.model_dump(exclude_none=True))
@@ -110,7 +112,8 @@ def inspect_repo(repo: str) -> dict:
             name = tc.function.name
             if tool_calls_used >= MAX_TOOL_CALLS:
                 result = "limit reached"
-                print(f"[limit] {name} -> limit reached")
+                if verbose:
+                    print(f"[limit] {name} -> limit reached")
             else:
                 tool_calls_used += 1
                 try:
@@ -119,7 +122,8 @@ def inspect_repo(repo: str) -> dict:
                     args = {}
 
                 target, result = _run_tool(name, args, repo)
-                print(f"[{tool_calls_used}/{MAX_TOOL_CALLS}] {name}({target}) -> {len(result)} chars")
+                if verbose:
+                    print(f"[{tool_calls_used}/{MAX_TOOL_CALLS}] {name}({target}) -> {len(result)} chars")
 
                 if result.startswith(FATAL_ERROR_PREFIXES):
                     repo_error = result
@@ -146,6 +150,7 @@ def inspect_repo(repo: str) -> dict:
         "file_texts": file_texts,
         "commits": commits_text,
         "error": repo_error,
+        "llm_calls": llm_calls,
     }
 
 

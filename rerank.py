@@ -2,9 +2,9 @@ import os
 import re
 import sys
 from pydantic import BaseModel, Field
-from first_call import client
+from common import get_llm
 from match import find_matches, RESUME_PATH
-from profile import extract_profile, read_resume
+from candidate_profile import extract_profile, read_resume
 
 
 class JobVerdict(BaseModel):
@@ -43,6 +43,7 @@ def jobs_to_text(jobs):
 
 def rerank(profile, jobs):
     jobs_text = jobs_to_text(jobs)
+    client = get_llm()
     resp = client.beta.chat.completions.parse(
         model=os.environ["LLM_MODEL"],
         messages=[
@@ -53,8 +54,7 @@ def rerank(profile, jobs):
     )
     parsed = resp.choices[0].message.parsed
     if parsed is None:
-        print("Error: the model did not return valid verdicts. Please try again.")
-        sys.exit(1)
+        raise RuntimeError("The model did not return valid verdicts. Please try again.")
     return parsed.verdicts
 
 
@@ -126,7 +126,11 @@ if __name__ == "__main__":
         print(f"{rank}. {job['title']} — {job['company'] or 'Unknown company'}")
 
     # ---------- AI + checks ----------
-    verdicts = rerank(profile.model_dump_json(), jobs)
+    try:
+        verdicts = rerank(profile.model_dump_json(), jobs)
+    except RuntimeError as exc:
+        print(f"Error: {exc}")
+        sys.exit(1)
     final, not_found = check_verdicts(verdicts, jobs)
 
     # ---------- AFTER ----------

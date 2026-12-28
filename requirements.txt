@@ -5,3 +5,8 @@ psycopg[binary]
 fastembed
 pypdf
 requests
+fastapi
+uvicorn
+python-multipart
+streamlit
+pytest

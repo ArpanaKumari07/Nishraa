@@ -4,7 +4,7 @@ import sys
 
 from common import get_conn
 from hybrid_search import hybrid_search
-from profile import Profile, extract_profile, profile_to_query, read_resume
+from candidate_profile import Profile, extract_profile, profile_to_query, read_resume
 
 RESUME_PATH = "data/resume.pdf"
 

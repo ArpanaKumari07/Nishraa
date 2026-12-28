@@ -8,7 +8,7 @@ import time
 
 from hybrid_search import vector_search
 from match import _load_descriptions, find_matches
-from profile import Profile, extract_profile, profile_to_query
+from candidate_profile import Profile, extract_profile, profile_to_query
 from rerank import JobVerdict, check_verdicts, rerank
 
 PROFILES_PATH = os.path.join("eval", "match_profiles.json")
