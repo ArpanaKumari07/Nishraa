@@ -116,6 +116,7 @@ export default function FindJobs() {
     }
 
     setError("");
+    setResult(null);
     setLoading(true);
     try {
       const form = new FormData();
@@ -140,7 +141,7 @@ export default function FindJobs() {
       </h1>
       <p className="mt-1.5 text-sm text-muted">
         {result
-          ? `${matches.length} job${matches.length === 1 ? "" : "s"} fit out of 4,900+ searched. Sample data.`
+          ? `${matches.length} job${matches.length === 1 ? "" : "s"} fit from a sample of 4,900 jobs.`
           : "Upload your resume and describe what you want."}
       </p>
 
@@ -164,7 +165,7 @@ export default function FindJobs() {
                 setDragging(false);
                 pickFile(e.dataTransfer.files?.[0]);
               }}
-              className={`mt-2 rounded-xl border border-dashed p-3 transition-colors duration-150 ${
+              className={`mt-2 rounded-xl border border-dashed p-3 transition-colors duration-150 focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-1 ${
                 dragging ? "border-ink bg-lime-tint/40" : "border-border bg-bg"
               }`}
             >
@@ -203,7 +204,7 @@ export default function FindJobs() {
               value={wishes}
               onChange={(e) => setWishes(e.target.value)}
               placeholder="Backend or AI internship, remote, no fintech"
-              className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
 
             <p className="mt-2 text-xs text-muted">
@@ -303,10 +304,13 @@ export default function FindJobs() {
             })}
 
           {!loading && setAside.length > 0 && (
-            <details className="rounded-2xl border border-border bg-card p-4">
+            <details className="group rounded-2xl border border-border bg-card p-4">
               <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-ink">
-                <ChevronRight className="h-4 w-4 text-muted" aria-hidden="true" />
-                Set aside ({setAside.length})
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-90"
+                  aria-hidden="true"
+                />
+                <span>Set aside ({setAside.length})</span>
               </summary>
               <ul className="mt-3 space-y-2 border-t border-border pt-3">
                 {setAside.map((item) => (

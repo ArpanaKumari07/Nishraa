@@ -37,6 +37,7 @@ export default function CheckRepo() {
     }
 
     setError("");
+    setReport(null);
     setLoading(true);
     try {
       const data = await apiRequest("/api/evidence", {
@@ -74,7 +75,7 @@ export default function CheckRepo() {
           value={repo}
           onChange={(e) => setRepo(e.target.value)}
           placeholder="owner/name (e.g., ArpanaKumari07/Nishraa)"
-          className="flex-1 rounded-xl border border-border bg-bg px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none"
+          className="flex-1 rounded-xl border border-border bg-bg px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
         />
         <button
           type="submit"
@@ -176,22 +177,27 @@ export default function CheckRepo() {
                 <details
                   key={`${q.file}-${q.start_line}-${idx}`}
                   open={idx === 0}
-                  className="rounded-2xl border border-border bg-card p-4"
+                  className="group rounded-2xl border border-border bg-card p-4"
                 >
-                  <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-2 text-sm font-semibold text-ink">
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-ink">
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-90"
+                      aria-hidden="true"
+                    />
                     <span>{q.question}</span>
-                    <a
-                      href={githubLineUrl(report.repo, q.file, q.start_line, q.end_line)}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="rounded-md bg-lime-tint px-2 py-0.5 font-mono text-xs font-medium text-olive hover:underline"
-                    >
-                      {q.file} L{q.start_line}-{q.end_line}
-                    </a>
                   </summary>
                   <div className="mt-3 border-t border-border pt-3 pl-6">
+                    <p className="mb-2 text-xs text-muted">
+                      Source:{" "}
+                      <a
+                        href={githubLineUrl(report.repo, q.file, q.start_line, q.end_line)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-md bg-lime-tint px-2 py-0.5 font-mono font-medium text-olive hover:underline"
+                      >
+                        {q.file} L{q.start_line}-{q.end_line}
+                      </a>
+                    </p>
                     <p className="text-xs font-medium text-muted">A good answer mentions:</p>
                     <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-muted">
                       {(q.good_answer_mentions || []).map((point, pIdx) => (
