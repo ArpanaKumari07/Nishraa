@@ -21,9 +21,10 @@ export default function MatchResults({ matches = [], setAside = [] }) {
 
       {matches.slice(0, 5).map((job) => {
         const badge = fitBadge(job.score);
+        const showRemote = job.remote && !(job.location || "").toLowerCase().includes("remote");
         const meta = [
           job.company || "Unknown company",
-          job.remote ? "Remote" : null,
+          showRemote ? "Remote" : null,
           job.location || null,
         ]
           .filter(Boolean)

@@ -7,8 +7,9 @@ function summarizeItem(item) {
   if (item.type === "match") {
     const matches = item.result?.matches || [];
     const aside = item.result?.set_aside || [];
+    const matchWord = matches.length === 1 ? "match" : "matches";
     const top = matches[0]?.title ? `Top: ${matches[0].title}` : "No matches kept";
-    return `${matches.length} matches, ${aside.length} set aside · ${top}`;
+    return `${matches.length} ${matchWord}, ${aside.length} set aside · ${top}`;
   }
   return item.result?.repo || "GitHub repository report";
 }
@@ -32,7 +33,7 @@ export default function History({ user, authChecked, onSessionExpired, onNavigat
   useEffect(() => {
     if (!authChecked) return;
     if (!user) {
-      onNavigate("/login");
+      onNavigate("/login", { replace: true });
       return;
     }
 

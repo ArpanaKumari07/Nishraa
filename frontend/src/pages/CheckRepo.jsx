@@ -35,7 +35,9 @@ export default function CheckRepo({ user, onSessionExpired, onNavigate }) {
         return;
       }
       setError(err.message);
-      setShowLoginLink(err.status === 429 && !user);
+      setShowLoginLink(
+        err.status === 429 && !user && err.message.startsWith("Guest daily limit reached")
+      );
     } finally {
       setLoading(false);
     }

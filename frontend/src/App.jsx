@@ -19,6 +19,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [loginNotice, setLoginNotice] = useState("");
+  const [logoutError, setLogoutError] = useState("");
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
@@ -45,14 +46,19 @@ export default function App() {
     };
   }, []);
 
-  const navigate = useCallback((target) => {
+  const navigate = useCallback((target, options = {}) => {
     const next = normalizeRoute(target);
     if (next !== window.location.pathname) {
-      window.history.pushState({}, "", next);
+      if (options.replace) {
+        window.history.replaceState({}, "", next);
+      } else {
+        window.history.pushState({}, "", next);
+      }
     }
     if (next !== "/login") {
       setLoginNotice("");
     }
+    setLogoutError("");
     setRoute(next);
   }, []);
 
@@ -69,10 +75,12 @@ export default function App() {
   }, [navigate]);
 
   const handleLogout = useCallback(async () => {
+    setLogoutError("");
     try {
       await apiRequest("/api/auth/logout", { method: "POST" });
     } catch {
-      // Clear local UI state even if network request fails.
+      setLogoutError("Could not log out. Please try again.");
+      return;
     }
     setUser(null);
     setSessionKey((k) => k + 1);
@@ -100,6 +108,16 @@ export default function App() {
         authChecked={authChecked}
         onLogout={handleLogout}
       />
+      {logoutError && (
+        <div className="mx-auto mt-4 max-w-[1100px] px-4 sm:px-6">
+          <div
+            role="alert"
+            className="rounded-2xl border border-err-fg/20 bg-err-bg px-4 py-3 text-sm text-err-fg"
+          >
+            {logoutError}
+          </div>
+        </div>
+      )}
       {route === "/jobs" && (
         <FindJobs
           key={`jobs-${sessionKey}`}
