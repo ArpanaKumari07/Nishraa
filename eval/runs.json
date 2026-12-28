@@ -1,0 +1,2231 @@
+{
+  "backend_python": {
+    "profile": {
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Git"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "backend internship"
+      ],
+      "locations": [],
+      "remote_only": true,
+      "dealbreakers": [
+        "fintech"
+      ],
+      "summary": "Python and FastAPI student looking for a remote backend internship outside of fintech."
+    },
+    "vector": [
+      1891,
+      2676,
+      1642,
+      2329,
+      4778
+    ],
+    "hybrid": [
+      1642,
+      1419,
+      1237,
+      1891,
+      3025
+    ],
+    "hybrid_20": [
+      1642,
+      1419,
+      1237,
+      1891,
+      3025,
+      2987,
+      4293,
+      2676,
+      1292,
+      798,
+      1318,
+      2329,
+      4476,
+      4778,
+      2385,
+      3836,
+      4123,
+      2259,
+      2606,
+      1258
+    ],
+    "hybrid_ai": [
+      1292
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This position requires 8+ years of experience which does not match a student profile.",
+        "quote": "8+ years in Python middleware development & AWS Serverless required",
+        "what_to_check": "Verify years of experience required."
+      },
+      {
+        "job_id": 1,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a Tech Lead role requiring senior leadership skills unsuited for a zero-experience student.",
+        "quote": "As a DevOps Tech Lead you will play a crucial role within the Omni Channel DevOps team",
+        "what_to_check": "Check the seniority level of the role."
+      },
+      {
+        "job_id": 2,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "While remote and mentioning Python, it requires strong Scala experience and is not an internship.",
+        "quote": "MUST HAVE Strong working experience on Scala Programming",
+        "what_to_check": "Check required core programming languages."
+      },
+      {
+        "job_id": 3,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a management role for business development, completely misaligned with a backend development internship.",
+        "quote": "We are seeking a Business Development Manager to lead our US-based Business Development team",
+        "what_to_check": "Verify if the job is technical."
+      },
+      {
+        "job_id": 4,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "Despite being a junior role, it requires 3-5 years of experience and C/C++/Java rather than Python.",
+        "quote": "The idea candidate will have 3-5 years\u2019 experience.",
+        "what_to_check": "Check years of experience and tech stack."
+      },
+      {
+        "job_id": 5,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a senior platform engineering position requiring cloud infrastructure and Kubernetes expertise.",
+        "quote": "We are seeking a highly skilled Modern Platform Engineer with expertise in Cloud Computing on AWS",
+        "what_to_check": "Review required infrastructure skills."
+      },
+      {
+        "job_id": 6,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a lead-level role requiring extensive distributed systems experience.",
+        "quote": "ROLE \u2013 Lead Apache Spark Developer",
+        "what_to_check": "Check job seniority."
+      },
+      {
+        "job_id": 7,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It requires 10-16 years of IT experience, which is far too senior for a student.",
+        "quote": "Overall experience of 10-16 years of IT experience",
+        "what_to_check": "Verify total experience requirement."
+      },
+      {
+        "job_id": 8,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "This is a remote data science internship that welcomes students.",
+        "quote": "This is a remote internship role as a Data Science Intern at Data Glacier.",
+        "what_to_check": "Confirm the internship accepts Python background."
+      },
+      {
+        "job_id": 9,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is an architect level position requiring extensive system design experience.",
+        "quote": "Devops Big data architect Remote(Spark, Python, Snowflake)/Oaklnad, CA",
+        "what_to_check": "Check role level."
+      },
+      {
+        "job_id": 10,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "This is a Staff Software Engineer position which is too senior for a student.",
+        "quote": "Staff Software Engineer - Interactive Computing",
+        "what_to_check": "Check seniority level."
+      },
+      {
+        "job_id": 11,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a database administrator role requiring specialized Postgres scaling experience.",
+        "quote": "Join us as a Database Administrator!",
+        "what_to_check": "Check if database administration matches desired role."
+      },
+      {
+        "job_id": 12,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a mid-to-senior cloud engineering role focusing on distributed streaming frameworks.",
+        "quote": "Demonstrated experience with Apache Flink (or Apache Spark Structured Streaming)",
+        "what_to_check": "Check cloud and streaming requirements."
+      },
+      {
+        "job_id": 13,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This requires 10+ years of experience as a senior developer.",
+        "quote": "10+ years of experience as a Java Developer, with a focus on cloud-native application development.",
+        "what_to_check": "Verify years of experience."
+      },
+      {
+        "job_id": 14,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "This is a general backend software engineer role without explicit internship targeting.",
+        "quote": "Backend Software Engineers at Palantir build software at scale to transform how organizations use data.",
+        "what_to_check": "Check if junior or internship applications are accepted."
+      },
+      {
+        "job_id": 15,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This position requires a minimum of 10 years in a technical development role.",
+        "quote": "Minimum of 10 years in technical development role",
+        "what_to_check": "Check experience requirements."
+      },
+      {
+        "job_id": 16,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a staff-level SDET position requiring seasoned software development experience.",
+        "quote": "We are hiring a Staff Software Engineer (SDET) to our Automation Supply Chain Solutions team!",
+        "what_to_check": "Check role level."
+      },
+      {
+        "job_id": 17,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a customer support engineering role for enterprise tools rather than backend development.",
+        "quote": "Your focus will be our Bamboo customers.",
+        "what_to_check": "Check if the role matches backend development."
+      },
+      {
+        "job_id": 18,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This role requires 4+ years of professional experience with Magento and PHP.",
+        "quote": "4+ years experience with Magento",
+        "what_to_check": "Check years of experience required."
+      },
+      {
+        "job_id": 19,
+        "score": 3,
+        "level_fits": true,
+        "why_it_fits": "This is a remote internship suitable for a student, but it is focused on digital marketing rather than backend engineering.",
+        "quote": "This is a remote part-time internship role for a Sales and Marketing Intern",
+        "what_to_check": "Verify if marketing aligns with backend development goals."
+      }
+    ]
+  },
+  "frontend_react": {
+    "profile": {
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "HTML",
+        "CSS"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "frontend developer internship",
+        "UI developer internship"
+      ],
+      "locations": [],
+      "remote_only": true,
+      "dealbreakers": [],
+      "summary": "JavaScript and React student seeking a remote frontend or UI developer internship."
+    },
+    "vector": [
+      2908,
+      1843,
+      3619,
+      3665,
+      2606
+    ],
+    "hybrid": [
+      1843,
+      3619,
+      3732,
+      3665,
+      1150
+    ],
+    "hybrid_20": [
+      1843,
+      3619,
+      3732,
+      3665,
+      1150,
+      2908,
+      4151,
+      3123,
+      1318,
+      2606,
+      435,
+      2721,
+      2322,
+      286,
+      2006,
+      2598,
+      1367,
+      2563,
+      2889,
+      799
+    ],
+    "hybrid_ai": [
+      2721,
+      2322,
+      2563,
+      2908
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This role is a senior/lead position requiring extensive professional experience, which does not match a student seeking an internship.",
+        "quote": "As a Senior/Lead Software Engineer, you\u2019ll be responsible for creating seamless and high-performance user interfaces",
+        "what_to_check": "Verify if the company offers junior or internship positions instead of lead roles."
+      },
+      {
+        "job_id": 1,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The position demands 10+ years of experience, making it unsuitable for a student with zero professional years.",
+        "quote": "10+ years of experience building successful production software systems.",
+        "what_to_check": "Check if there are entry-level programs available at the company."
+      },
+      {
+        "job_id": 2,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It is a senior-level full stack position that requires significant professional background.",
+        "quote": "As a Senior Full Stack Engineer at Follow Up Boss, you'll build fully-fledged platforms using a range of different technologies.",
+        "what_to_check": "Review the company's career page for entry-level or intern openings."
+      },
+      {
+        "job_id": 3,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The job requires Angular and TypeScript expertise, but it is aimed at experienced developers rather than interns.",
+        "quote": "we are looking for talented UI Developer to join us to contribute to practice initiatives",
+        "what_to_check": "Check the tech stack requirements since the profile focuses on React rather than Angular."
+      },
+      {
+        "job_id": 4,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior software engineering role requiring expert knowledge and architectural experience.",
+        "quote": "The Senior Software Engineer is responsible for the architecture and development of Roadtrip Nation\u2019s software products.",
+        "what_to_check": "Confirm if they hire entry-level engineers or only senior profiles."
+      },
+      {
+        "job_id": 5,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "It matches the React skills and remote preferences, though it is not explicitly labeled as an internship.",
+        "quote": "As a React Developer at Kaynes, you will be instrumental in developing high-quality, scalable, and innovative web applications.",
+        "what_to_check": "Check if the role accepts junior applicants or students with zero years of experience."
+      },
+      {
+        "job_id": 6,
+        "score": 4,
+        "level_fits": false,
+        "why_it_fits": "The position requires 3+ years of experience building and troubleshooting emails in HTML and CSS.",
+        "quote": "3+ Years experience building and troubleshooting emails in HTML and CSS.",
+        "what_to_check": "Check if they consider candidates with fewer years of experience for contract roles."
+      },
+      {
+        "job_id": 7,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior-level position which is inappropriate for a student.",
+        "quote": "Senior Frontend Engineer",
+        "what_to_check": "Look for junior or intern listings at the same company."
+      },
+      {
+        "job_id": 8,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a staff-level engineering position requiring advanced experience.",
+        "quote": "Staff Software Engineer - Interactive Computing",
+        "what_to_check": "Verify the minimum experience requirement for this team."
+      },
+      {
+        "job_id": 9,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The role requires 4+ years of professional experience across multiple technologies.",
+        "quote": "4+ years experience with Magento",
+        "what_to_check": "Check if they offer junior developer or internship positions."
+      },
+      {
+        "job_id": 10,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It requires 10 years of experience and senior technical knowledge, unfit for a student.",
+        "quote": "10 years of experience at a senior technical level and advanced technical knowledge",
+        "what_to_check": "Look for entry-level opportunities instead of architecture roles."
+      },
+      {
+        "job_id": 11,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "It is a remote software engineer intern role matching JavaScript and React skills.",
+        "quote": "This is a part-time remote role for a Software Engineer Intern at LemaTech LLC.",
+        "what_to_check": "Confirm the time commitment and whether it fits a student's availability."
+      },
+      {
+        "job_id": 12,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "It is a flexible remote developer position that matches JavaScript and HTML skills.",
+        "quote": "We are looking for a proficient Frontend Developer to join our team to train our AI chatbots to code.",
+        "what_to_check": "Ensure comfort with AI training tasks and the evaluation process."
+      },
+      {
+        "job_id": 13,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The role requires 5+ years of PHP experience, which exceeds a student's background.",
+        "quote": "5+ years of PHP development experience",
+        "what_to_check": "Check if they have frontend-specific or junior roles."
+      },
+      {
+        "job_id": 14,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This technical lead and full stack position requires 10-12 years of experience.",
+        "quote": "10-12 years\u2019 experience in Azure and .Net Core/ASP.net, MVC and Web API s",
+        "what_to_check": "Verify if junior roles are available within the organization."
+      },
+      {
+        "job_id": 15,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It requires a minimum of 6 years of experience in Salesforce Marketing Cloud.",
+        "quote": "Minimum of 6 years of experience in Salesforce Marketing Cloud implementation",
+        "what_to_check": "Check if training programs are offered for beginners."
+      },
+      {
+        "job_id": 16,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior UX designer position requiring 10+ years of professional experience.",
+        "quote": "10+ years of combined professional design experience, with a focus on UX/UI design.",
+        "what_to_check": "Look for junior UI/UX design internships instead."
+      },
+      {
+        "job_id": 17,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "It is a remote web developer position that matches JavaScript and HTML skills for students in progress.",
+        "quote": "A bachelor's degree (completed or in progress)",
+        "what_to_check": "Verify the expected weekly hours and evaluation details."
+      },
+      {
+        "job_id": 18,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior software engineer position requiring enterprise-level experience.",
+        "quote": "Akkodis is seeking a Senior Software Engineer for a Contract (W2) position",
+        "what_to_check": "Check for junior contract opportunities."
+      },
+      {
+        "job_id": 19,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It requires 5+ years of experience as a Ruby on Rails developer.",
+        "quote": "5+ years of experience as a Ruby on Rails developer",
+        "what_to_check": "Ensure you look for junior or intern roles instead of senior developer positions."
+      }
+    ]
+  },
+  "data_analyst": {
+    "profile": {
+      "skills": [
+        "SQL",
+        "Python",
+        "Pandas",
+        "Excel",
+        "Tableau"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "data analyst",
+        "business intelligence internship"
+      ],
+      "locations": [],
+      "remote_only": false,
+      "dealbreakers": [],
+      "summary": "Student skilled in SQL, Python, Pandas, Excel, and Tableau seeking a data analyst or business intelligence internship."
+    },
+    "vector": [
+      1292,
+      458,
+      3040,
+      2497,
+      4181
+    ],
+    "hybrid": [
+      1115,
+      3040,
+      891,
+      4181,
+      2422
+    ],
+    "hybrid_20": [
+      1115,
+      3040,
+      891,
+      4181,
+      2422,
+      83,
+      458,
+      3408,
+      3186,
+      1424,
+      2194,
+      1251,
+      2039,
+      3942,
+      2964,
+      3805,
+      2238,
+      3236,
+      32,
+      1292
+    ],
+    "hybrid_ai": [
+      1292,
+      458,
+      3040,
+      32,
+      1115
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "It is a standard data analyst role suitable for someone building foundational skills.",
+        "quote": "We are seeking a skilled Data Analyst to join our team.",
+        "what_to_check": "Check if they accept applicants with zero corporate experience."
+      },
+      {
+        "job_id": 1,
+        "score": 7,
+        "level_fits": true,
+        "why_it_fits": "Junior title and focus on Excel and basic data analysis match a student profile well.",
+        "quote": "The main function of the Data Analyst is to provide business intelligence support",
+        "what_to_check": "Verify if the hybrid location requirement in Plano, TX works for you."
+      },
+      {
+        "job_id": 2,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior role requiring advanced experience, which does not fit a student.",
+        "quote": "This Senior Business Intelligence (BI) Analyst is a key role",
+        "what_to_check": "Confirm the seniority level required for this position."
+      },
+      {
+        "job_id": 3,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It requires 6-8 years of experience, making it unsuitable for a student.",
+        "quote": "Candidate should have 6-8 years' experience on a development team",
+        "what_to_check": "Check the years of experience requirement."
+      },
+      {
+        "job_id": 4,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is an experienced manager role inappropriate for a zero-experience student.",
+        "quote": "Amazon Transportation Services (ATS) is seeking an experienced candidate",
+        "what_to_check": "Verify if managerial experience is strictly required."
+      },
+      {
+        "job_id": 5,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The position demands 10+ years of experience, completely bypassing student level.",
+        "quote": "Targeted Years of Experience: 10+ years",
+        "what_to_check": "Check the minimum years of experience listed in the text."
+      },
+      {
+        "job_id": 6,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "It is an entry-level role explicitly open to CPT and OPT work authorizations.",
+        "quote": "We are looking for an entry-level Data Analyst who should be self-directed",
+        "what_to_check": "Confirm the specific start date and remote work policies."
+      },
+      {
+        "job_id": 7,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a product manager position not aligned with entry-level data analyst paths.",
+        "quote": "You will be a Product Manager for Databrick SQL",
+        "what_to_check": "Check if product management background is needed."
+      },
+      {
+        "job_id": 8,
+        "score": 4,
+        "level_fits": false,
+        "why_it_fits": "It involves heavy internal controls and finance leadership tasks rather than entry-level analysis.",
+        "quote": "The Business Intelligence and Internal Control Analyst is responsible for developing and monitoring internal control",
+        "what_to_check": "Check if accounting and internal audit skills are mandatory."
+      },
+      {
+        "job_id": 9,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "It requires hands-on data warehousing and ETL proficiency beyond typical student projects.",
+        "quote": "Strong Data warehouse concepts \u2013 Hands on experience working in a datawarehouse environment",
+        "what_to_check": "Verify the depth of data warehousing experience needed."
+      },
+      {
+        "job_id": 10,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It asks for 3-5 years of experience as a Business Intelligence Developer.",
+        "quote": "3-5 years of experience as a Business Intelligence Developer",
+        "what_to_check": "Check if they consider internships as part of the 3-5 years."
+      },
+      {
+        "job_id": 11,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "The role involves core next-gen data architecture ownership suited for experienced professionals.",
+        "quote": "The Business Intelligence Analyst will play a critical role in driving the transformation",
+        "what_to_check": "Check if prior enterprise architecture experience is expected."
+      },
+      {
+        "job_id": 12,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "It focuses on enterprise healthcare software development requiring advanced skills.",
+        "quote": "Our team has some of the best enterprise software minds in the technology industry.",
+        "what_to_check": "Look for explicit junior or intern tracks within the company."
+      },
+      {
+        "job_id": 13,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It requires 3 years of programming experience and Power BI background.",
+        "quote": "3 years of programming/development experience preferred.",
+        "what_to_check": "Check if the 3 years of experience is a strict filter."
+      },
+      {
+        "job_id": 14,
+        "score": 5,
+        "level_fits": false,
+        "why_it_fits": "It requires at least 1 year of corporate data analysis experience.",
+        "quote": "1+ year of corporate data analysis experience in online analytics",
+        "what_to_check": "Determine if academic projects count toward corporate experience."
+      },
+      {
+        "job_id": 15,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a managerial position requiring leadership experience.",
+        "quote": "Proven experience in data analysis, preferably in a managerial or leadership capacity.",
+        "what_to_check": "Check leadership and management prerequisites."
+      },
+      {
+        "job_id": 16,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Senior quantitative risk role not appropriate for a student profile.",
+        "quote": "We are looking for an Economist - Quantitative Risk Analyst Senior",
+        "what_to_check": "Check if a senior title implies years of experience you lack."
+      },
+      {
+        "job_id": 17,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Senior Data Scientist position requiring advanced machine learning expertise.",
+        "quote": "As part of our Innovation Data-Scienc",
+        "what_to_check": "Verify the level and technical stack required."
+      },
+      {
+        "job_id": 18,
+        "score": 7,
+        "level_fits": true,
+        "why_it_fits": "It accepts students and matches Python and SQL skill sets for flexible work.",
+        "quote": "A bachelor's degree (completed or in progress)",
+        "what_to_check": "Confirm the evaluation tasks and payment terms via PayPal."
+      },
+      {
+        "job_id": 19,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "It is an explicit internship targeting students with Python and data analysis skills.",
+        "quote": "This is a remote internship role as a Data Science Intern at Data Glacier.",
+        "what_to_check": "Check whether the internship is paid or strictly for academic credit."
+      }
+    ]
+  },
+  "ml_intern": {
+    "profile": {
+      "skills": [
+        "Python",
+        "PyTorch",
+        "scikit-learn",
+        "NumPy",
+        "SQL"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "machine learning internship",
+        "AI internship"
+      ],
+      "locations": [],
+      "remote_only": false,
+      "dealbreakers": [
+        "defense"
+      ],
+      "summary": "Computer science student with skills in Python, PyTorch, and machine learning looking for an AI or ML internship while avoiding the defense industry."
+    },
+    "vector": [
+      4298,
+      1292,
+      2788,
+      4181,
+      1242
+    ],
+    "hybrid": [
+      2557,
+      4298,
+      2788,
+      1292,
+      3408
+    ],
+    "hybrid_20": [
+      2557,
+      4298,
+      2788,
+      1292,
+      3408,
+      3034,
+      3236,
+      4839,
+      4976,
+      4111,
+      2968,
+      4989,
+      1242,
+      4892,
+      4181,
+      2611,
+      564,
+      4176,
+      1395,
+      1119
+    ],
+    "hybrid_ai": [
+      4298,
+      1292,
+      1395,
+      1119
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This role requires 10+ years of experience and leadership responsibilities, which does not match a student.",
+        "quote": "10+ years of hands-on experience in buil",
+        "what_to_check": "Verify if junior applicants are considered despite the stated senior experience requirements."
+      },
+      {
+        "job_id": 1,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "This undergraduate internship directly matches your background in Python, machine learning, and AI studies.",
+        "quote": "We are seeking a full-time (unpaid) undegraduate Data Science / AI Intern to assist in the development and implementation of machine learning models",
+        "what_to_check": "Confirm if the unpaid nature of the internship meets your personal requirements."
+      },
+      {
+        "job_id": 2,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a senior position requiring over 12 years of experience.",
+        "quote": "Minimum 12+ Years of Experience required.",
+        "what_to_check": "Check if they offer junior or entry-level positions instead."
+      },
+      {
+        "job_id": 3,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "It is a remote data science internship welcoming students and utilizing Python and statistics.",
+        "quote": "Currently pursuing or recently completed a degree in a relevant field (e.g., Data Science, Computer Science, Statistics)",
+        "what_to_check": "Ensure the internship provides mentorship and relevant machine learning project work."
+      },
+      {
+        "job_id": 4,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a product manager role requiring extensive experience, which is not suitable for a computer science student.",
+        "quote": "You will be a Product Manager for Databrick SQL",
+        "what_to_check": "Check for associate or technical internship roles at the company."
+      },
+      {
+        "job_id": 5,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This role requires a PhD in Chemistry or a related field, which does not fit your student profile.",
+        "quote": "PhD in Chemistry, Artificial Intelligence, Machine Learning, Data Science, Material Science, or a closely related field.",
+        "what_to_check": "Check if they have lower-level internships for computer science students."
+      },
+      {
+        "job_id": 6,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior-level data science role requiring professional experience.",
+        "quote": "As part of our Innovation Data-Scienc",
+        "what_to_check": "Look for university graduate or intern programs at this company."
+      },
+      {
+        "job_id": 7,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a senior lead engineering role requiring significant prior professional experience.",
+        "quote": "We are looking for an experienced Sr. Lead Engineer to help build and maintain APIs and SDKs to train",
+        "what_to_check": "Confirm if there are entry-level development programs available."
+      },
+      {
+        "job_id": 8,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This research scientist position looks for recognized experts and a higher degree.",
+        "quote": "Individuals in this role are expected to be recognized experts in identified research areas such as artificial intelligence",
+        "what_to_check": "Check if Meta offers AI research internships for current students."
+      },
+      {
+        "job_id": 9,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This position focuses on productionizing large scale models and infrastructure rather than an entry-level student internship.",
+        "quote": "Software Engineer specialized in Machine Learning Engineering to build platforms that empower engineers and researchers",
+        "what_to_check": "Verify if they have software engineering intern openings instead."
+      },
+      {
+        "job_id": 10,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a foundational ML engineer position meant for experienced builders rather than students with zero years of experience.",
+        "quote": "As the first ML Engineer at RenderWolf, you will work with our Science and Product teams to implement cutting-edge generative AI models",
+        "what_to_check": "Check if they accept junior engineers or interns for initial team support."
+      },
+      {
+        "job_id": 11,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a senior machine learning engineer role requiring leadership and extensive background.",
+        "quote": "SAE is seeking an experienced Senior Machine Learning Engineer to join our rapidly growing Enterprise Data team.",
+        "what_to_check": "Look for entry-level data roles if available."
+      },
+      {
+        "job_id": 12,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a Head of Engineering role requiring senior technical leadership.",
+        "quote": "You will be a hands-on leader who enjoys coding every day - overseeing the development and maintenance of an all-in-one AI-medical assistant",
+        "what_to_check": "Check for junior developer or intern opportunities within the startup."
+      },
+      {
+        "job_id": 13,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This role requires a minimum of 5 years of AI development experience.",
+        "quote": "Minimum of 5 years of experience in AI development, with a focus on agentic",
+        "what_to_check": "Confirm if they hire entry-level engineers or offer internships."
+      },
+      {
+        "job_id": 14,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This position requires 6-8 years of experience on a development team.",
+        "quote": "Candidate should have 6-8 years' experience on a development team manipulating data",
+        "what_to_check": "Check for graduate or junior roles at Epsilon."
+      },
+      {
+        "job_id": 15,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a senior data scientist position requiring extensive professional experience.",
+        "quote": "We are seeking a highly skilled Senior Data Scientist with extensive experience in Azure Databricks to join our team.",
+        "what_to_check": "Check if they have junior data analyst or internship positions."
+      },
+      {
+        "job_id": 16,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This role specifies 3+ years of proven experience in developing and deploying machine learning models.",
+        "quote": "Proven experience (3+ years) in developing and deploying machine learning models, particularly in healthcare or life sciences domains.",
+        "what_to_check": "Verify if they accept student interns for supporting projects."
+      },
+      {
+        "job_id": 17,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a software engineer role focusing on machine learning at a scale that generally requires professional experience.",
+        "quote": "Design, develop, and maintain machine learning models and algorithms to solve complex business problems",
+        "what_to_check": "Check if ZipRecruiter offers summer software engineering internships."
+      },
+      {
+        "job_id": 18,
+        "score": 7,
+        "level_fits": true,
+        "why_it_fits": "This flexible remote role is open to students and involves evaluating code and training AI chatbots using Python.",
+        "quote": "A bachelor's degree (completed or in progress)",
+        "what_to_check": "Confirm if this hourly contractor role fits your schedule and income expectations."
+      },
+      {
+        "job_id": 19,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "This is a software engineering intern position at a major tech company that aligns with student status.",
+        "quote": "Job Description",
+        "what_to_check": "Confirm if the onsite location requirement near the Greater Fort Collins Area matches your geographical availability."
+      }
+    ]
+  },
+  "devops_cloud": {
+    "profile": {
+      "skills": [
+        "Linux",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "AWS"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "DevOps internship",
+        "cloud engineering internship"
+      ],
+      "locations": [],
+      "remote_only": true,
+      "dealbreakers": [],
+      "summary": "Linux, Docker, Kubernetes, Terraform, and AWS skilled student looking for a remote DevOps or cloud engineering internship."
+    },
+    "vector": [
+      2314,
+      4778,
+      4293,
+      4476,
+      1875
+    ],
+    "hybrid": [
+      2314,
+      4778,
+      2987,
+      1419,
+      1875
+    ],
+    "hybrid_20": [
+      2314,
+      4778,
+      2987,
+      1419,
+      1875,
+      4476,
+      3896,
+      4293,
+      4459,
+      1642,
+      1237,
+      4239,
+      3541,
+      2656,
+      1801,
+      3493,
+      1891,
+      2259,
+      798,
+      36
+    ],
+    "hybrid_ai": [
+      1875
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The job requires a degree and extensive AWS experience beyond a student level.",
+        "quote": "Bachelor\u2019s degree in Computer Science, Computer Engineer, Software Engineering, or Informatics",
+        "what_to_check": "Check if they accept students for full-time contract roles."
+      },
+      {
+        "job_id": 1,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a senior-level developer role requiring 10+ years of experience.",
+        "quote": "Client is looking for two senior-level developers",
+        "what_to_check": "Verify if junior applicants are considered."
+      },
+      {
+        "job_id": 2,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "It is a skilled platform engineer position requiring deep production experience.",
+        "quote": "We are seeking a highly skilled Modern Platform Engineer",
+        "what_to_check": "Check if they have junior or internship tracks."
+      },
+      {
+        "job_id": 3,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a Tech Lead role which is unsuitable for a student with zero experience.",
+        "quote": "As a DevOps Tech Lead you will play a crucial role",
+        "what_to_check": "Look for entry-level positions instead of leadership."
+      },
+      {
+        "job_id": 4,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "It matches the AWS and cloud engineering skills and accepts equivalent experience or a degree.",
+        "quote": "Cloud Engineer I- Remote, USA",
+        "what_to_check": "Confirm if they accept current students for this full-time role."
+      },
+      {
+        "job_id": 5,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This role requires extensive hands-on production experience with distributed systems and Flink/Spark.",
+        "quote": "Extensive hands-on experience and strong understanding of Kubernetes environments",
+        "what_to_check": "Check if they hire entry-level cloud engineers."
+      },
+      {
+        "job_id": 6,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a Security Lead position requiring advanced security strategy experience.",
+        "quote": "As the Cloud IAM Security Lead, you will be working to integrate",
+        "what_to_check": "Verify seniority expectations."
+      },
+      {
+        "job_id": 7,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a lead developer position requiring extensive professional background.",
+        "quote": "Lead Apache Spark Developer",
+        "what_to_check": "Check for junior alternatives."
+      },
+      {
+        "job_id": 8,
+        "score": 4,
+        "level_fits": false,
+        "why_it_fits": "It offers remote DevOps work but expects experienced Microsoft/Azure consultants.",
+        "quote": "experienced and \u2018Xpirited\u2019 individuals could collaborate",
+        "what_to_check": "Check if they offer junior consultant or internship positions."
+      },
+      {
+        "job_id": 9,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "The position demands 8 to 9 years of experience in Python middleware.",
+        "quote": "8+ years in Python middleware development & AWS Serverless required",
+        "what_to_check": "Verify experience requirements."
+      },
+      {
+        "job_id": 10,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It requires strong working experience in Scala rather than just basic knowledge.",
+        "quote": "MUST HAVE Strong working experience on Scala Programming",
+        "what_to_check": "Check if they accept interns or trainees."
+      },
+      {
+        "job_id": 11,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a Principal level DevOps role requiring deep industry experience.",
+        "quote": "Principal DevOps Engineer - Remote",
+        "what_to_check": "Check for junior openings."
+      },
+      {
+        "job_id": 12,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a Staff level engineering position meant for senior professionals.",
+        "quote": "Staff Back End Engineer - Res & Guest",
+        "what_to_check": "Look for entry-level engineering roles at the company."
+      },
+      {
+        "job_id": 13,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a Senior Software Engineer role requiring technical leadership.",
+        "quote": "As a Senior software Engineer, you will play a pivotal role",
+        "what_to_check": "Check if they have junior engineering positions."
+      },
+      {
+        "job_id": 14,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This director role requires at least 12 years of total engineering experience.",
+        "quote": "A minimum of 12 years of engineering experience, including at least 10 years in leadership positions.",
+        "what_to_check": "Confirm experience minimums."
+      },
+      {
+        "job_id": 15,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It is an architecture role requiring advanced security design expertise.",
+        "quote": "Software Security Architect",
+        "what_to_check": "Check for entry-level security roles."
+      },
+      {
+        "job_id": 16,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a management role for business development teams.",
+        "quote": "We are seeking a Business Development Manager to lead our US-based Business Development team",
+        "what_to_check": "Look for technical roles instead of sales management."
+      },
+      {
+        "job_id": 17,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "It is a support engineering role requiring complex troubleshooting skills.",
+        "quote": "If you love solving the deepest and most technical problems",
+        "what_to_check": "Check if they hire new graduates for support roles."
+      },
+      {
+        "job_id": 18,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a principal architect and SRE role requiring high-level architecture experience.",
+        "quote": "Devops Big data architect Remote(Spark, Python, Snowflake)/Oaklnad, CA",
+        "what_to_check": "Check if they offer junior data engineering paths."
+      },
+      {
+        "job_id": 19,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It asks for a senior engineer with specific identity management expertise.",
+        "quote": "Senior engineer with expertise on PingIdentity products",
+        "what_to_check": "Verify if they consider junior profiles."
+      }
+    ]
+  },
+  "mobile_dev": {
+    "profile": {
+      "skills": [
+        "Kotlin",
+        "Swift",
+        "React Native",
+        "REST APIs",
+        "Git"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "mobile app developer internship"
+      ],
+      "locations": [],
+      "remote_only": false,
+      "dealbreakers": [],
+      "summary": "A student skilled in Kotlin, Swift, and React Native seeking a mobile app developer internship."
+    },
+    "vector": [
+      671,
+      2908,
+      3849,
+      4428,
+      2003
+    ],
+    "hybrid": [
+      3849,
+      2908,
+      4428,
+      625,
+      1843
+    ],
+    "hybrid_20": [
+      3849,
+      2908,
+      4428,
+      625,
+      1843,
+      1414,
+      1419,
+      3619,
+      4948,
+      28,
+      3923,
+      1491,
+      2062,
+      3415,
+      2606,
+      3804,
+      636,
+      2972,
+      4345,
+      859
+    ],
+    "hybrid_ai": [
+      2908,
+      3415
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This position requires senior-level experience and is not suitable for a student.",
+        "quote": "Technical Skills 5 + years of professional experience developing mobile applications with React Native for B2C",
+        "what_to_check": "Verify if they accept entry-level applicants despite the senior title."
+      },
+      {
+        "job_id": 1,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "It is a React developer role that offers flexibility and remote options.",
+        "quote": "As we continue to grow, we're looking for a talented React Developer to join our remote team, offering the opportunity to work from anywhere in the country with flexible hours between 9-5pm or 10-6pm.",
+        "what_to_check": "Confirm if they consider students or interns for this position."
+      },
+      {
+        "job_id": 2,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The experience requirement is too high for a student with zero years of experience.",
+        "quote": "Experience Level: 7-8 + years.",
+        "what_to_check": "Check if internship or junior positions are available instead."
+      },
+      {
+        "job_id": 3,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "Senior roles do not match a student profile.",
+        "quote": "Senior Software Engineer, iOS",
+        "what_to_check": "Look for junior or intern iOS openings at the company."
+      },
+      {
+        "job_id": 4,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a lead and senior role requiring advanced experience.",
+        "quote": "As a Senior/Lead Software Engineer, you\u2019ll be responsible for creating seamless and high-performance user interfaces using React",
+        "what_to_check": "Check for entry-level front-end positions."
+      },
+      {
+        "job_id": 5,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The role is for a senior software engineer working on platform infrastructure.",
+        "quote": "Senior Software Engineer - Power Apps",
+        "what_to_check": "Check if they have student internship programs."
+      },
+      {
+        "job_id": 6,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "DevOps Tech Lead roles require extensive professional experience.",
+        "quote": "As a DevOps Tech Lead you will play a crucial role within the Omni Channel DevOps team",
+        "what_to_check": "Ensure you are applying only to junior or intern roles."
+      },
+      {
+        "job_id": 7,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Requires ten years of experience, which does not fit a student.",
+        "quote": "10+ years of experience building successful production software systems.",
+        "what_to_check": "Verify experience requirements."
+      },
+      {
+        "job_id": 8,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "Senior IT Analyst positions are intended for experienced professionals.",
+        "quote": "SENIOR IT ANALYST/PROGRAMMER",
+        "what_to_check": "Look for junior analyst roles."
+      },
+      {
+        "job_id": 9,
+        "score": 4,
+        "level_fits": false,
+        "why_it_fits": "Although remote, the role requires three years of professional experience.",
+        "quote": "3+ years of experience including at least 1 year of remote work experience",
+        "what_to_check": "Check if they have associate or intern positions."
+      },
+      {
+        "job_id": 10,
+        "score": 5,
+        "level_fits": true,
+        "why_it_fits": "It involves mobile development and REST APIs which align with your skills, though experience level should be verified.",
+        "quote": "As a .NET MAUI Developer, you will play a pivotal role in the development of an enterprise corporate business mobile app",
+        "what_to_check": "Check if they accept junior developers or interns."
+      },
+      {
+        "job_id": 11,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a senior position requiring independent architecture and cloud skills.",
+        "quote": "Senior Software Engineer",
+        "what_to_check": "Check for entry-level React jobs."
+      },
+      {
+        "job_id": 12,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Senior UI Developer roles require mentoring and advanced experience.",
+        "quote": "Senior UI Developer",
+        "what_to_check": "Look for junior UI roles."
+      },
+      {
+        "job_id": 13,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "It is a junior developer role requiring basic Git and API experience.",
+        "quote": "1+ years of experience in systems analysis, design, or programming",
+        "what_to_check": "Verify if student project work counts toward the experience requirement."
+      },
+      {
+        "job_id": 14,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "Requires four years of professional experience across multiple technologies.",
+        "quote": "4+ years experience with Magento",
+        "what_to_check": "Check if junior positions are available."
+      },
+      {
+        "job_id": 15,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Lead software engineer roles are not suitable for students.",
+        "quote": "The Lead Software Engineer acts as a technical lead to develop robust, best in class software",
+        "what_to_check": "Look for entry-level engineering roles."
+      },
+      {
+        "job_id": 16,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Migration Architect is a senior role requiring extensive background.",
+        "quote": "We are seeking a highly skilled Migration Architect",
+        "what_to_check": "Check for graduate or junior roles."
+      },
+      {
+        "job_id": 17,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "The role focuses on cloud and API development but lacks a junior designation.",
+        "quote": "Develop, deploy, and maintain cloud-based APIs using AWS services.",
+        "what_to_check": "Check if they hire entry-level API developers."
+      },
+      {
+        "job_id": 18,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Requires seven years of experience in iOS development.",
+        "quote": "Software Engineer, iOS, 7+ Years of Experience",
+        "what_to_check": "Look for iOS intern positions instead."
+      },
+      {
+        "job_id": 19,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Technical lead roles require extensive professional experience.",
+        "quote": "8+ years of experience in systems analysis, design or programming",
+        "what_to_check": "Verify minimum experience requirements."
+      }
+    ]
+  },
+  "fullstack_node": {
+    "profile": {
+      "skills": [
+        "JavaScript",
+        "Node.js",
+        "Express",
+        "React",
+        "MongoDB"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "full stack software engineer internship"
+      ],
+      "locations": [],
+      "remote_only": false,
+      "dealbreakers": [
+        "crypto"
+      ],
+      "summary": "JavaScript student skilled in Node.js, Express, React, and MongoDB seeking a full stack software engineer internship."
+    },
+    "vector": [
+      2003,
+      3619,
+      4428,
+      3301,
+      671
+    ],
+    "hybrid": [
+      3619,
+      671,
+      261,
+      3301,
+      3530
+    ],
+    "hybrid_20": [
+      3619,
+      671,
+      261,
+      3301,
+      3530,
+      3804,
+      2639,
+      1843,
+      3732,
+      4615,
+      229,
+      3193,
+      1794,
+      3685,
+      337,
+      2003,
+      4428,
+      1119,
+      2908,
+      2606
+    ],
+    "hybrid_ai": [
+      1119
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Senior role requiring 10+ years of experience, completely unsuitable for a student.",
+        "quote": "10+ years of experience building successful production software systems.",
+        "what_to_check": "Check for experience level requirements before applying."
+      },
+      {
+        "job_id": 1,
+        "score": 4,
+        "level_fits": true,
+        "why_it_fits": "Requires React expertise matching the student profile, but is a full-time role rather than an internship.",
+        "quote": "The React Software Engineer, you will play a pivotal role in developing and enhancing our suite of products and applications.",
+        "what_to_check": "Verify if the company accepts entry-level applicants for this full-time position."
+      },
+      {
+        "job_id": 2,
+        "score": 4,
+        "level_fits": true,
+        "why_it_fits": "Uses Node.js and React which matches skills, though it is a full-time role rather than an internship.",
+        "quote": "You\u2019ll work in systems utilizing the latest technologies like Node.js, Typescript, and React.",
+        "what_to_check": "Check if they consider candidates with zero professional experience."
+      },
+      {
+        "job_id": 3,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Requires at least 8 years of software development experience, which is far too senior.",
+        "quote": "At least 8 years of strong hands-on software development experience in web/cloud technologies.",
+        "what_to_check": "Check years of experience needed."
+      },
+      {
+        "job_id": 4,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Lead role requiring extensive experience, making it inappropriate for an entry-level student.",
+        "quote": "As a Capital One Lead Software Engineer, you'll have the opportunity to be on the forefront of driving a major transformation within Capital One.",
+        "what_to_check": "Check leadership and experience prerequisites."
+      },
+      {
+        "job_id": 5,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Lead engineer position requiring extensive experience.",
+        "quote": "ICE Product and Pricing Engineering team is seeking a lead engineer with extraordinary technical skills",
+        "what_to_check": "Check seniority level of the role."
+      },
+      {
+        "job_id": 6,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Director level engineering position which is completely unsuited for a student.",
+        "quote": "Director Engineering - atWork - Client Access",
+        "what_to_check": "Check management level requirements."
+      },
+      {
+        "job_id": 7,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Senior or Lead level software engineer role requiring prior professional experience.",
+        "quote": "As a Senior/Lead Software Engineer, you\u2019ll be responsible for creating seamless and high-performance user interfaces",
+        "what_to_check": "Check if junior applicants are accepted."
+      },
+      {
+        "job_id": 8,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Senior Full Stack Engineer title indicates a senior role requiring professional experience.",
+        "quote": "As a Senior Full Stack Engineer at Follow Up Boss, you'll build fully-fledged platforms using a range of different technologies.",
+        "what_to_check": "Check seniority requirements."
+      },
+      {
+        "job_id": 9,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "Senior Software Engineer position requires significant industry experience.",
+        "quote": "Senior Software Engineer, Back End",
+        "what_to_check": "Check experience requirements."
+      },
+      {
+        "job_id": 10,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Principal and leadership level developer role requiring expert abilities.",
+        "quote": "ICE is seeking a Principal Full Stack Web Developer who will develop corporate web sites, bespoke CMS, and associated internal applications.",
+        "what_to_check": "Check role seniority."
+      },
+      {
+        "job_id": 11,
+        "score": 5,
+        "level_fits": true,
+        "why_it_fits": "Explicitly open to junior developers with any amount of experience.",
+        "quote": "This particular job is for the Junior to Mid Developer, but there are Senior and Architect level positions open as well. So if you are a Full-Stack Developer with any amount of experience, I encourage you to apply.",
+        "what_to_check": "Confirm if zero years of experience qualifies for the junior track."
+      },
+      {
+        "job_id": 12,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Senior software engineer role requiring mentoring capabilities.",
+        "quote": "Coach and mentor junior engineers in engineering techniques, processes, and new technologies",
+        "what_to_check": "Check mentoring and senior background requirements."
+      },
+      {
+        "job_id": 13,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Senior Manager position, completely unsuitable for a student.",
+        "quote": "Senior Manager, Software Engineering, Back End",
+        "what_to_check": "Check management level."
+      },
+      {
+        "job_id": 14,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Senior software engineer role requiring 5+ years of experience.",
+        "quote": "5+ years of experience developing Ruby on Rails applications",
+        "what_to_check": "Check minimum years of experience."
+      },
+      {
+        "job_id": 15,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Requires 7-9 years of frontend experience.",
+        "quote": "Client needs at least 7-9 years of candidate having experience with Front end development.",
+        "what_to_check": "Check experience requirements."
+      },
+      {
+        "job_id": 16,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Requires 7-8+ years of experience.",
+        "quote": "Experience Level: 7-8 + years.",
+        "what_to_check": "Check experience requirements."
+      },
+      {
+        "job_id": 17,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "An internship position explicitly designed for students looking to grow their career.",
+        "quote": "If you are looking to stretch and grow your career our culture will embrace you.",
+        "what_to_check": "Check the specific technology stack used by the team."
+      },
+      {
+        "job_id": 18,
+        "score": 4,
+        "level_fits": true,
+        "why_it_fits": "Matches the React skill set desired, but does not explicitly target interns or students.",
+        "quote": "As a React Developer at Kaynes, you will be instrumental in developing high-quality, scalable, and innovative web applications.",
+        "what_to_check": "Check if they accept recent students for this remote role."
+      },
+      {
+        "job_id": 19,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Requires 4+ years of experience across multiple technologies.",
+        "quote": "4+ years experience with React",
+        "what_to_check": "Check experience prerequisites."
+      }
+    ]
+  },
+  "cybersecurity": {
+    "profile": {
+      "skills": [
+        "Python",
+        "Linux",
+        "Networking",
+        "Wireshark",
+        "SIEM"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "cybersecurity intern",
+        "security analyst intern"
+      ],
+      "locations": [],
+      "remote_only": false,
+      "dealbreakers": [],
+      "summary": "A student with skills in Python, Linux, Networking, Wireshark, and SIEM seeking a cybersecurity or security analyst internship."
+    },
+    "vector": [
+      1091,
+      3821,
+      285,
+      4298,
+      81
+    ],
+    "hybrid": [
+      1091,
+      3419,
+      1309,
+      1250,
+      2483
+    ],
+    "hybrid_20": [
+      1091,
+      3419,
+      1309,
+      1250,
+      2483,
+      2305,
+      2172,
+      740,
+      897,
+      4531,
+      507,
+      2887,
+      57,
+      2107,
+      4181,
+      2256,
+      1111,
+      3821,
+      285,
+      4298
+    ],
+    "hybrid_ai": [
+      4298
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This role requires several years of professional experience, which does not match a student profile.",
+        "quote": "4-years of experience in Security Operation Centers or a similar role",
+        "what_to_check": "Verify the minimum experience requirements."
+      },
+      {
+        "job_id": 1,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It is a Tier II analyst position requiring prior operational experience rather than an entry-level internship.",
+        "quote": "We are seeking a motivated, career and customer oriented Cyber Incident Response (CIR) Tier II Analyst",
+        "what_to_check": "Check if junior or Tier I roles are available."
+      },
+      {
+        "job_id": 2,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Network architect positions are senior engineering roles unsuitable for students with zero experience.",
+        "quote": "Oversee planning, design, implementation, and operation of network infrastructure projects",
+        "what_to_check": "Review the required seniority level."
+      },
+      {
+        "job_id": 3,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a staff-level consultant position requiring extensive experience in large-scale operational environments.",
+        "quote": "Staff Solution Consultant - Network Security",
+        "what_to_check": "Confirm the years of experience expected for consultant tracks."
+      },
+      {
+        "job_id": 4,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "The title explicitly asks for a senior-level SOC analyst.",
+        "quote": "The Sr. SOC Analyst is a senior-level position within the Security Operations Center",
+        "what_to_check": "Look for entry-level SOC positions instead."
+      },
+      {
+        "job_id": 5,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "This is a leadership role requiring management skills and professional background.",
+        "quote": "The Cybersecurity Incident Response Leader will lead the proactive incident detection, response, and recovery efforts.",
+        "what_to_check": "Check management and leadership prerequisites."
+      },
+      {
+        "job_id": 6,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It targets experienced professionals rather than entry-level students.",
+        "quote": "Are you an experienced and customer-centric Cyber Security professional?",
+        "what_to_check": "Check if they accept new graduates."
+      },
+      {
+        "job_id": 7,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "While it deals with security analysis, it asks for active security clearance and prior experience.",
+        "quote": "Clearance level of desire is Secret.",
+        "what_to_check": "Check security clearance eligibility."
+      },
+      {
+        "job_id": 8,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "DevSecOps engineering roles usually require practical industry experience and security clearance.",
+        "quote": "Minimum Clearance Required to Start: TS/SCI",
+        "what_to_check": "Review clearance and technical stack requirements."
+      },
+      {
+        "job_id": 9,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a specialized business analyst role requiring specific software expertise and experience.",
+        "quote": "We are seeking a skilled Security Business Analyst with expertise in Endur to join our team.",
+        "what_to_check": "Check domain-specific software requirements."
+      },
+      {
+        "job_id": 10,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "Principal network engineer is a high-level senior position.",
+        "quote": "As a key senior member of our network infrastructure operations team",
+        "what_to_check": "Check leadership and architecture experience requirements."
+      },
+      {
+        "job_id": 11,
+        "score": 0,
+        "level_fits": false,
+        "why_it_fits": "A CISO role is an executive position requiring many years of management experience.",
+        "quote": "As an executive-level position, the Chief Information Security Officer (CISO) is responsible for protecting the organization's information assets",
+        "what_to_check": "Verify executive experience minimums."
+      },
+      {
+        "job_id": 12,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "ISSO roles typically require professional governance and risk management experience.",
+        "quote": "Understanding the Risk Management Framework (RMF), and how risk management is executed",
+        "what_to_check": "Verify RMF familiarity expectations."
+      },
+      {
+        "job_id": 13,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This targeting specialist position demands years of experience and active TS/SCI clearance.",
+        "quote": "3+ years of experience with HUMINT targeting",
+        "what_to_check": "Check clearance requirements."
+      },
+      {
+        "job_id": 14,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It is a senior data role requiring extensive background on a development team.",
+        "quote": "Candidate should have 6-8 years' experience on a development team manipulating data",
+        "what_to_check": "Check years of experience needed."
+      },
+      {
+        "job_id": 15,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Senior Linux administration requires many years of professional sysadmin experience.",
+        "quote": "7 Years - Strong experience with Linux administration experience with Red Hat Enterprise Linux",
+        "what_to_check": "Review the 7-year experience requirement."
+      },
+      {
+        "job_id": 16,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is an administrative military personnel role requiring specific background clearance.",
+        "quote": "You will independently process standard personnel actions necessary to process military members",
+        "what_to_check": "Check if civilian HR background is needed."
+      },
+      {
+        "job_id": 17,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a senior security engineering role requiring SOC engineering leadership.",
+        "quote": "We are seeking a Senior Security Engineer to join our team in support of a Security Operations Center",
+        "what_to_check": "Check experience expectations for senior engineers."
+      },
+      {
+        "job_id": 18,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The position involves independent security architecture and penetration testing responsibilities beyond an entry-level student scope.",
+        "quote": "Responsible for configuration, testing, and management of the organization's information security architecture",
+        "what_to_check": "Check if junior security roles are available."
+      },
+      {
+        "job_id": 19,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "It is an internship matching Python skills and student status, though focused on AI rather than cybersecurity.",
+        "quote": "We are seeking a full-time (unpaid) undegraduate Data Science / AI Intern",
+        "what_to_check": "Confirm if you are open to an AI internship instead of cybersecurity."
+      }
+    ]
+  },
+  "qa_automation": {
+    "profile": {
+      "skills": [
+        "Python",
+        "Selenium",
+        "Pytest",
+        "CI/CD",
+        "SQL"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "QA automation",
+        "SDET internship"
+      ],
+      "locations": [],
+      "remote_only": true,
+      "dealbreakers": [],
+      "summary": "Python-skilled student seeking a remote QA automation or SDET internship."
+    },
+    "vector": [
+      19,
+      4774,
+      1642,
+      1318,
+      3668
+    ],
+    "hybrid": [
+      19,
+      1419,
+      4123,
+      4774,
+      1318
+    ],
+    "hybrid_20": [
+      19,
+      1419,
+      4123,
+      4774,
+      1318,
+      1642,
+      4293,
+      798,
+      1606,
+      2987,
+      4239,
+      2978,
+      4502,
+      4476,
+      4198,
+      995,
+      1292,
+      3624,
+      4750,
+      2294
+    ],
+    "hybrid_ai": [
+      19,
+      1292
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "This entry-level SDET role welcomes freshers and matches Python and Selenium skills.",
+        "quote": "Deep understanding of programming languages such as Java, JavaScript, and PythonGood knowledge of Selenium would be a plus",
+        "what_to_check": "Verify if the role is fully remote since the company is based in New York."
+      },
+      {
+        "job_id": 1,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It is a Tech Lead role requiring extensive experience, which does not suit a student.",
+        "quote": "As a DevOps Tech Lead you will play a crucial role within the Omni Channel DevOps team",
+        "what_to_check": "Confirm the experience requirements and leadership expectations."
+      },
+      {
+        "job_id": 2,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a Staff level software engineer position meant for seasoned developers.",
+        "quote": "We are hiring a Staff Software Engineer (SDET) to our Automation Supply Chain Solutions team!",
+        "what_to_check": "Check if junior or intern alternatives exist at the company."
+      },
+      {
+        "job_id": 3,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This senior role explicitly requires multiple years of professional QA automation experience.",
+        "quote": "4+ years as a QA Auto Engineer, excellent design, coding, and debugging skills",
+        "what_to_check": "Check for junior QA openings on their careers page."
+      },
+      {
+        "job_id": 4,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The position demands leadership qualities and advanced architecture work inappropriate for students.",
+        "quote": "Lead the process of converting Jupyter notebooks into applications",
+        "what_to_check": "Review if they accept entry-level applicants for any supporting engineering roles."
+      },
+      {
+        "job_id": 5,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This developer role requires many years of professional experience in middleware.",
+        "quote": "8+ years in Python middleware development & AWS Serverless required",
+        "what_to_check": "Verify years of experience expected versus student profile."
+      },
+      {
+        "job_id": 6,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It is a lead-level role requiring extensive distributed systems and cloud experience.",
+        "quote": "ROLE \u2013 Lead Apache Spark Developer",
+        "what_to_check": "Check if they offer graduate or intern programs instead."
+      },
+      {
+        "job_id": 7,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This architect role requires senior-level design and enterprise experience.",
+        "quote": "Job Title: PCGJP0000 2606 /Principal Data Solutions Architect(Devops architect/SRE architect)",
+        "what_to_check": "Ensure you do not apply to architect roles requiring years of seniority."
+      },
+      {
+        "job_id": 8,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The position requires over a decade of professional CRM experience.",
+        "quote": "Required Experience: 12+ Years Experience",
+        "what_to_check": "Confirm whether they have entry-level training programs."
+      },
+      {
+        "job_id": 9,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This position requires a strong foundation in complex systems and cloud infrastructure.",
+        "quote": "We are seeking a highly skilled Modern Platform Engineer with expertise in Cloud Computing on AWS",
+        "what_to_check": "Check if they have junior platform engineering internships."
+      },
+      {
+        "job_id": 10,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a principal level DevOps position unsuitable for a zero-experience student.",
+        "quote": "Principal DevOps Engineer - Remote",
+        "what_to_check": "Look for junior DevOps or student intern roles."
+      },
+      {
+        "job_id": 11,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It requires professional integration experience exceeding a student's background.",
+        "quote": "Informatica candidate (IICS) with more than 4 years of experience",
+        "what_to_check": "Check if any training or junior positions are available."
+      },
+      {
+        "job_id": 12,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a sales executive position, which does not match QA or SDET interests.",
+        "quote": "Sales Executive -Automation Testing",
+        "what_to_check": "Verify the job function aligns with technical QA rather than sales."
+      },
+      {
+        "job_id": 13,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The job targets experienced cloud and streaming professionals.",
+        "quote": "Extensive hands-on experience and strong understanding of Kubernetes environments",
+        "what_to_check": "Check if they sponsor or hire interns for cloud roles."
+      },
+      {
+        "job_id": 14,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a QA Lead role requiring significant testing leadership experience.",
+        "quote": "Position: QA Lead",
+        "what_to_check": "Look for non-lead QA automation positions."
+      },
+      {
+        "job_id": 15,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This data engineering role requires database development experience across complex pipelines.",
+        "quote": "Engage in the entire database development process, from inception through delivery.",
+        "what_to_check": "Check if junior data engineering roles are available."
+      },
+      {
+        "job_id": 16,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "This is a remote internship that aligns with student status and programming skills.",
+        "quote": "This is a remote internship role as a Data Science Intern at Data Glacier.",
+        "what_to_check": "Verify the exact duration and startup requirements of the internship."
+      },
+      {
+        "job_id": 17,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The position requires multiple years of professional SQL development experience.",
+        "quote": "4+ years of professional development experience with writing SQL queries and stored procedures",
+        "what_to_check": "Check if they offer entry-level or associate SQL tracks."
+      },
+      {
+        "job_id": 18,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This developer role requires extensive MDM and database development experience.",
+        "quote": "5+ years of development in Master Data Management (MDM) using IHS Markit/Cadis.",
+        "what_to_check": "Check for junior developer opportunities."
+      },
+      {
+        "job_id": 19,
+        "score": 3,
+        "level_fits": false,
+        "why_it_fits": "While it is an engineering role, it expects active production analytics work without specifying entry-level accommodations.",
+        "quote": "As an engineer at Amplify, you will join a talented team tackling the toughest problems in education",
+        "what_to_check": "Check if they hire new graduates or interns for engineering."
+      }
+    ]
+  },
+  "java_backend": {
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "REST APIs",
+        "Git"
+      ],
+      "years_experience": 0.0,
+      "roles_wanted": [
+        "Java backend software engineering intern"
+      ],
+      "locations": [],
+      "remote_only": false,
+      "dealbreakers": [
+        "sales"
+      ],
+      "summary": "Java student seeking a backend software engineering internship with a strict preference against sales roles."
+    },
+    "vector": [
+      2513,
+      3860,
+      3619,
+      2656,
+      632
+    ],
+    "hybrid": [
+      2513,
+      2656,
+      859,
+      4889,
+      3619
+    ],
+    "hybrid_20": [
+      2513,
+      2656,
+      859,
+      4889,
+      3619,
+      970,
+      2373,
+      4249,
+      632,
+      1707,
+      775,
+      3415,
+      3612,
+      3350,
+      337,
+      2972,
+      2314,
+      2301,
+      838,
+      3193
+    ],
+    "hybrid_ai": [
+      3193,
+      3415,
+      4249,
+      2301
+    ],
+    "ai_verdicts": [
+      {
+        "job_id": 0,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It is a senior role requiring 6+ years of experience, which does not match a student profile.",
+        "quote": "6+ years of development experience, ideally focused on the back end",
+        "what_to_check": "Verify if junior applicants are considered despite the senior title."
+      },
+      {
+        "job_id": 1,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a senior software engineer position requiring extensive experience and leadership skills.",
+        "quote": "As a Senior software Engineer, you will play a pivotal role in driving the technical vision and strategy for our projects.",
+        "what_to_check": "Confirm if they have any junior or entry-level openings available."
+      },
+      {
+        "job_id": 2,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This technical lead position requires 8+ years of experience, making it unsuitable for a student.",
+        "quote": "8+ years of experience in systems analysis, design or programming and the associated development methodologies.",
+        "what_to_check": "Check for associate or intern positions within the same team."
+      },
+      {
+        "job_id": 3,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "The role requires 6+ years of Java experience, which exceeds a student's background.",
+        "quote": "6+ years of experience in Java, Spring MVC / Spring / Springboot / Web Services",
+        "what_to_check": "Check if they accept new graduates or only senior professionals."
+      },
+      {
+        "job_id": 4,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It requires 10+ years of experience, far beyond an entry-level student level.",
+        "quote": "10+ years of experience building successful production software systems.",
+        "what_to_check": "Review if they offer junior developer training programs."
+      },
+      {
+        "job_id": 5,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This is a high-level architect role requiring extensive experience in microservice architectures.",
+        "quote": "We are looking for a highly experienced and skilled Microservice Architect to join our team.",
+        "what_to_check": "Look for entry-level engineering positions instead."
+      },
+      {
+        "job_id": 6,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "The position demands 10+ years of experience in Java Spring Boot, unfit for a student.",
+        "quote": "Java Spring Boot (10+ years experience)",
+        "what_to_check": "Check if they have junior equivalents for this tech stack."
+      },
+      {
+        "job_id": 7,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "It is a temporary software engineer role utilizing Java and Spring, though it requires local presence.",
+        "quote": "Software Engineer needed for Customer Support Technology Platform Engineering team.",
+        "what_to_check": "Check if remote work or visa sponsorship is possible if not local."
+      },
+      {
+        "job_id": 8,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This architect role requires 15+ years of experience, completely bypassing student levels.",
+        "quote": "15+ years of strong proficiency in OOPS concepts with JAVA and knowledge of RESTful APIs Architecture.",
+        "what_to_check": "Confirm the seniority requirements."
+      },
+      {
+        "job_id": 9,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It requires at least 6 years of software engineering experience.",
+        "quote": "Minimum of 6+ years of experience as a Software Engineer",
+        "what_to_check": "Look for entry-level roles within the same company."
+      },
+      {
+        "job_id": 10,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "It asks for 10+ years of hands-on experience, which is too senior for a student.",
+        "quote": "Min 10+ yrs hands on experience in Java / J2EE/ Web technologies.",
+        "what_to_check": "Check for fresher or campus recruitment drives by the company."
+      },
+      {
+        "job_id": 11,
+        "score": 8,
+        "level_fits": true,
+        "why_it_fits": "This is a junior developer position that matches the candidate's Java and SQL skills.",
+        "quote": "Agility Partners is seeking a qualified Junior Developer to fill an open position with a leading grocer",
+        "what_to_check": "Verify if the role accepts students graduating soon or current interns."
+      },
+      {
+        "job_id": 12,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "It is a Java Lead position requiring extensive experience and leadership.",
+        "quote": "Java Lead with GCP",
+        "what_to_check": "Check for non-lead Java roles."
+      },
+      {
+        "job_id": 13,
+        "score": 2,
+        "level_fits": false,
+        "why_it_fits": "This is a senior developer role requiring demonstrable experience in building complex systems.",
+        "quote": "ICE is seeking a Senior Java Developer, Environmental Markets within the clearing technology team.",
+        "what_to_check": "Check if junior positions exist in the clearing technology team."
+      },
+      {
+        "job_id": 14,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "This role requires 5+ years of Ruby on Rails experience and is outside the student's tech stack.",
+        "quote": "5+ years of experience developing Ruby on Rails applications",
+        "what_to_check": "Verify the primary programming language required."
+      },
+      {
+        "job_id": 15,
+        "score": 4,
+        "level_fits": false,
+        "why_it_fits": "The level is slightly above a pure student profile and focuses heavily on AWS and Python.",
+        "quote": "Design and implement RESTful APIs using Lambda functions, Python, and API Gateway.",
+        "what_to_check": "Check if Java is the primary language used or if Python is mandatory."
+      },
+      {
+        "job_id": 16,
+        "score": 5,
+        "level_fits": true,
+        "why_it_fits": "It is open to Bachelor's/Master's graduates and involves understanding Spring Boot code.",
+        "quote": "Bachelor\u2019s degree in Computer Science, Computer Engineer, Software Engineering, or Informatics",
+        "what_to_check": "Ensure the DevOps focus aligns with your backend software engineering goals."
+      },
+      {
+        "job_id": 17,
+        "score": 6,
+        "level_fits": true,
+        "why_it_fits": "The role is ideal for candidates interested in starting a career in software development and using Java.",
+        "quote": "The ideal candidate is interested in a career in software development and is looking to utilize and expand their coding skills",
+        "what_to_check": "Check if the position involves significant support tasks instead of pure development."
+      },
+      {
+        "job_id": 18,
+        "score": 1,
+        "level_fits": false,
+        "why_it_fits": "Requires 15+ years of experience leading teams of architects, which is not suitable for a student.",
+        "quote": "15+ years of experience in leading teams of architects and engineers",
+        "what_to_check": "Look for entry-level developer roles at the same company."
+      },
+      {
+        "job_id": 19,
+        "score": 9,
+        "level_fits": true,
+        "why_it_fits": "This position explicitly welcomes junior developers and offers a chance to work on backend and web services using Java.",
+        "quote": "This particular job is for the Junior to Mid Developer, but there are Senior and Architect level positions open as well.",
+        "what_to_check": "Check security clearance or citizenship requirements if applicable for classified customer programs."
+      }
+    ]
+  }
+}

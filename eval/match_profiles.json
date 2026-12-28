@@ -1,0 +1,62 @@
+[
+  {
+    "id": "backend_python",
+    "skills": ["Python", "FastAPI", "PostgreSQL", "Docker", "Git"],
+    "wishes": "backend internship, remote, no fintech",
+    "level": "student"
+  },
+  {
+    "id": "frontend_react",
+    "skills": ["JavaScript", "TypeScript", "React", "HTML", "CSS"],
+    "wishes": "frontend or UI developer internship, remote",
+    "level": "student"
+  },
+  {
+    "id": "data_analyst",
+    "skills": ["SQL", "Python", "Pandas", "Excel", "Tableau"],
+    "wishes": "data analyst or business intelligence internship",
+    "level": "student"
+  },
+  {
+    "id": "ml_intern",
+    "skills": ["Python", "PyTorch", "scikit-learn", "NumPy", "SQL"],
+    "wishes": "machine learning or AI internship, no defense",
+    "level": "student"
+  },
+  {
+    "id": "devops_cloud",
+    "skills": ["Linux", "Docker", "Kubernetes", "Terraform", "AWS"],
+    "wishes": "DevOps or cloud engineering internship, remote",
+    "level": "student"
+  },
+  {
+    "id": "mobile_dev",
+    "skills": ["Kotlin", "Swift", "React Native", "REST APIs", "Git"],
+    "wishes": "mobile app developer internship",
+    "level": "student"
+  },
+  {
+    "id": "fullstack_node",
+    "skills": ["JavaScript", "Node.js", "Express", "React", "MongoDB"],
+    "wishes": "full stack software engineer internship, no crypto",
+    "level": "student"
+  },
+  {
+    "id": "cybersecurity",
+    "skills": ["Python", "Linux", "Networking", "Wireshark", "SIEM"],
+    "wishes": "cybersecurity or security analyst internship",
+    "level": "student"
+  },
+  {
+    "id": "qa_automation",
+    "skills": ["Python", "Selenium", "Pytest", "CI/CD", "SQL"],
+    "wishes": "QA automation or SDET internship, remote",
+    "level": "student"
+  },
+  {
+    "id": "java_backend",
+    "skills": ["Java", "Spring Boot", "MySQL", "REST APIs", "Git"],
+    "wishes": "Java backend software engineering internship, no sales",
+    "level": "student"
+  }
+]
