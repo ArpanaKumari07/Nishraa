@@ -63,6 +63,16 @@ def clean(text):
     return " ".join(text.lower().split())
 
 
+def verify_quote(verdict: JobVerdict, job: dict) -> bool:
+    """Clear verdict.quote if it does not appear in the job text; return True if found."""
+    job_text = (job["title"] or "") + " " + (job["company"] or "") + " " + (job["description"] or "")
+    if verdict.quote == "" or clean(verdict.quote) not in clean(job_text):
+        verdict.quote = ""
+        verdict.what_to_check = "quote not found. " + verdict.what_to_check
+        return False
+    return True
+
+
 def check_verdicts(verdicts, jobs):
     good = []
     not_found = 0
@@ -73,12 +83,9 @@ def check_verdicts(verdicts, jobs):
             continue
 
         job = jobs[v.job_id]
-        job_text = (job["title"] or "") + " " + (job["company"] or "") + " " + (job["description"] or "")
 
         # 2. is the quote really in the job text?
-        if v.quote == "" or clean(v.quote) not in clean(job_text):
-            v.quote = ""
-            v.what_to_check = "quote not found. " + v.what_to_check
+        if not verify_quote(v, job):
             not_found += 1
 
         # 3. keep only good scores

@@ -65,7 +65,7 @@ def render_find_jobs_tab(headers: dict[str, str]) -> None:
         with st.spinner("Reading resume, searching jobs, and ranking matches..."):
             try:
                 resp = requests.post(
-                    f"{API_URL}/match",
+                    f"{API_URL}/api/match",
                     files={"file": (uploaded.name, uploaded.getvalue(), "application/pdf")},
                     data={"wishes": wishes.strip()},
                     headers=headers,
@@ -121,7 +121,7 @@ def render_github_tab(headers: dict[str, str]) -> None:
         with st.spinner("Inspecting repository files, commits, and generating questions..."):
             try:
                 resp = requests.post(
-                    f"{API_URL}/evidence",
+                    f"{API_URL}/api/evidence",
                     json={"repo": repo.strip()},
                     headers=headers,
                     timeout=REQUEST_TIMEOUT,

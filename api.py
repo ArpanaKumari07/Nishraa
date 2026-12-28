@@ -1,5 +1,6 @@
-"""FastAPI backend for resume job matching and GitHub repository evidence."""
+"""FastAPI backend for Nishraa: job matching, GitHub evidence, and static React serving."""
 import logging
+import os
 import re
 import threading
 import time
@@ -8,6 +9,7 @@ import psycopg
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from openai import APIError, RateLimitError
 from pydantic import BaseModel, ValidationError
 from starlette.formparsers import MultiPartParser
@@ -15,14 +17,15 @@ from starlette.formparsers import MultiPartParser
 from agent import inspect_repo
 from candidate_profile import extract_profile, read_resume
 from evidence import score_repo, verify_report
-from match import find_matches
+from match import search_with_dealbreakers
 from questions import generate_questions, verify_questions
-from rerank import check_verdicts, rerank
+from rerank import is_senior, rerank, verify_quote
 
 MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_REQUEST_BYTES = 6 * 1024 * 1024
 MAX_WISHES_LEN = 500
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+FRONTEND_DIST = os.path.join("frontend", "dist")
 
 # Keep multipart uploads up to 6 MB in memory so resumes never touch disk.
 MultiPartParser.spool_max_size = MAX_REQUEST_BYTES
@@ -38,7 +41,7 @@ _rate_lock = threading.Lock()
 _visitor_hits: dict[str, list[float]] = {}
 _global_hits: list[float] = []
 
-app = FastAPI(title="Job Match API")
+app = FastAPI(title="Nishraa API")
 
 
 class EvidenceRequest(BaseModel):
@@ -126,91 +129,23 @@ def _is_valid_repo(repo: str) -> bool:
     return owner not in (".", "..") and name not in (".", "..")
 
 
-@app.get("/health")
-def health() -> dict:
-    return {"ok": True}
+def partition_verdicts(verdicts: list, jobs: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Split ranked jobs into top 5 matches and set_aside using only the first verdict per job."""
+    verdict_by_idx: dict[int, object] = {}
+    for v in verdicts:
+        if 0 <= v.job_id < len(jobs) and v.job_id not in verdict_by_idx:
+            verdict_by_idx[v.job_id] = v
 
+    good = [v for v in verdict_by_idx.values() if v.score >= 6]
+    good.sort(key=lambda v: v.score, reverse=True)
+    kept_verdicts = good[:5]
+    kept_indices = {v.job_id for v in kept_verdicts}
 
-@app.post("/match")
-def match_resume(
-    request: Request,
-    file: UploadFile = File(...),
-    wishes: str = Form(...),
-) -> dict:
-    start = time.perf_counter()
-    llm_calls = 0
-
-    cleaned_wishes = wishes.strip()
-    if not cleaned_wishes or len(cleaned_wishes) > MAX_WISHES_LEN:
-        _log_request("/match", 422, start, llm_calls)
-        raise HTTPException(
-            status_code=422,
-            detail=f"Wishes must be between 1 and {MAX_WISHES_LEN} characters.",
-        )
-
-    filename = (file.filename or "").lower()
-    if not filename.endswith(".pdf"):
-        _log_request("/match", 400, start, llm_calls)
-        raise HTTPException(status_code=400, detail="Please upload a .pdf file.")
-
-    raw = file.file.read(MAX_PDF_BYTES + 1)
-    if len(raw) > MAX_PDF_BYTES:
-        _log_request("/match", 400, start, llm_calls)
-        raise HTTPException(status_code=400, detail="Resume PDF must be 5 MB or smaller.")
-
-    if not raw.startswith(b"%PDF-"):
-        _log_request("/match", 400, start, llm_calls)
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF.")
-
-    try:
-        resume_text = read_resume(raw)
-    except ValueError as exc:
-        _log_request("/match", 400, start, llm_calls)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    try:
-        _check_rate_limit(_visitor_key(request))
-    except HTTPException as exc:
-        _log_request("/match", exc.status_code, start, llm_calls)
-        raise
-
-    try:
-        profile = extract_profile(resume_text, cleaned_wishes)
-        llm_calls += 1
-        jobs = find_matches(profile, limit=20)
-        if not jobs:
-            _log_request("/match", 200, start, llm_calls)
-            return {"profile": profile.model_dump(), "matches": []}
-
-        verdicts = rerank(profile.model_dump_json(), jobs)
-        llm_calls += 1
-        final_verdicts, _ = check_verdicts(verdicts, jobs)
-    except psycopg.Error as exc:
-        _log_request("/match", 503, start, llm_calls, error_type=exc.__class__.__name__)
-        raise HTTPException(
-            status_code=503,
-            detail="Job database is unavailable. Please try again later.",
-        ) from exc
-    except RateLimitError as exc:
-        _log_request("/match", 429, start, llm_calls, error_type=exc.__class__.__name__)
-        raise HTTPException(
-            status_code=429,
-            detail="AI provider rate limit hit. Please wait a moment and try again.",
-        ) from exc
-    except (APIError, ValidationError, RuntimeError) as exc:
-        _log_request("/match", 502, start, llm_calls, error_type=exc.__class__.__name__)
-        raise HTTPException(
-            status_code=502,
-            detail="AI service returned an error. Please try again.",
-        ) from exc
-    except Exception as exc:
-        _log_request("/match", 500, start, llm_calls, error_type=exc.__class__.__name__)
-        raise HTTPException(status_code=500, detail="Internal server error.") from exc
-
-    results = []
-    for v in final_verdicts:
+    matches = []
+    for v in kept_verdicts:
         job = jobs[v.job_id]
-        results.append({
+        verify_quote(v, job)
+        matches.append({
             "job_id": job["id"],
             "title": job["title"],
             "company": job["company"],
@@ -222,18 +157,125 @@ def match_resume(
             "what_to_check": v.what_to_check,
         })
 
-    _log_request("/match", 200, start, llm_calls)
-    return {"profile": profile.model_dump(), "matches": results}
+    set_aside = []
+    for idx, job in enumerate(jobs):
+        if idx in kept_indices:
+            continue
+        v = verdict_by_idx.get(idx)
+        if v is None:
+            reason = "not ranked"
+        elif v.score >= 6:
+            reason = "good fit, but not in the top 5"
+        elif is_senior(job["title"]):
+            reason = "senior role"
+        elif not v.level_fits:
+            reason = "level does not fit"
+        else:
+            reason = "weak fit"
+        set_aside.append({
+            "job_id": job["id"],
+            "title": job["title"],
+            "company": job["company"],
+            "reason": reason,
+        })
+
+    return matches, set_aside
 
 
-@app.post("/evidence")
+@app.get("/api/health")
+def health() -> dict:
+    return {"ok": True}
+
+
+@app.post("/api/match")
+def match_resume(
+    request: Request,
+    file: UploadFile = File(...),
+    wishes: str = Form(...),
+) -> dict:
+    start = time.perf_counter()
+    llm_calls = 0
+
+    cleaned_wishes = wishes.strip()
+    if not cleaned_wishes or len(cleaned_wishes) > MAX_WISHES_LEN:
+        _log_request("/api/match", 422, start, llm_calls)
+        raise HTTPException(
+            status_code=422,
+            detail=f"Wishes must be between 1 and {MAX_WISHES_LEN} characters.",
+        )
+
+    filename = (file.filename or "").lower()
+    if not filename.endswith(".pdf"):
+        _log_request("/api/match", 400, start, llm_calls)
+        raise HTTPException(status_code=400, detail="Please upload a .pdf file.")
+
+    raw = file.file.read(MAX_PDF_BYTES + 1)
+    if len(raw) > MAX_PDF_BYTES:
+        _log_request("/api/match", 400, start, llm_calls)
+        raise HTTPException(status_code=400, detail="Resume PDF must be 5 MB or smaller.")
+
+    if not raw.startswith(b"%PDF-"):
+        _log_request("/api/match", 400, start, llm_calls)
+        raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF.")
+
+    try:
+        resume_text = read_resume(raw)
+    except ValueError as exc:
+        _log_request("/api/match", 400, start, llm_calls)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    try:
+        _check_rate_limit(_visitor_key(request))
+    except HTTPException as exc:
+        _log_request("/api/match", exc.status_code, start, llm_calls)
+        raise
+
+    try:
+        profile = extract_profile(resume_text, cleaned_wishes)
+        llm_calls += 1
+        jobs, dealbreaker_aside = search_with_dealbreakers(profile, limit=20)
+        if not jobs:
+            _log_request("/api/match", 200, start, llm_calls)
+            return {"profile": profile.model_dump(), "matches": [], "set_aside": dealbreaker_aside}
+
+        verdicts = rerank(profile.model_dump_json(), jobs)
+        llm_calls += 1
+        matches, ai_aside = partition_verdicts(verdicts, jobs)
+    except psycopg.Error as exc:
+        _log_request("/api/match", 503, start, llm_calls, error_type=exc.__class__.__name__)
+        raise HTTPException(
+            status_code=503,
+            detail="Job database is unavailable. Please try again later.",
+        ) from exc
+    except RateLimitError as exc:
+        _log_request("/api/match", 429, start, llm_calls, error_type=exc.__class__.__name__)
+        raise HTTPException(
+            status_code=429,
+            detail="AI provider rate limit hit. Please wait a moment and try again.",
+        ) from exc
+    except (APIError, ValidationError, RuntimeError) as exc:
+        _log_request("/api/match", 502, start, llm_calls, error_type=exc.__class__.__name__)
+        raise HTTPException(
+            status_code=502,
+            detail="AI service returned an error. Please try again.",
+        ) from exc
+    except Exception as exc:
+        _log_request("/api/match", 500, start, llm_calls, error_type=exc.__class__.__name__)
+        raise HTTPException(status_code=500, detail="Internal server error.") from exc
+
+    set_aside = dealbreaker_aside + ai_aside
+    _log_request("/api/match", 200, start, llm_calls)
+    return {"profile": profile.model_dump(), "matches": matches, "set_aside": set_aside}
+
+
+@app.post("/api/evidence")
 def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
     start = time.perf_counter()
     llm_calls = 0
 
     repo = body.repo.strip()
     if not _is_valid_repo(repo):
-        _log_request("/evidence", 422, start, llm_calls)
+        _log_request("/api/evidence", 422, start, llm_calls)
         raise HTTPException(
             status_code=422,
             detail="Repository must be in 'owner/name' format.",
@@ -242,7 +284,7 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
     try:
         _check_rate_limit(_visitor_key(request))
     except HTTPException as exc:
-        _log_request("/evidence", exc.status_code, start, llm_calls)
+        _log_request("/api/evidence", exc.status_code, start, llm_calls)
         raise
 
     try:
@@ -254,7 +296,7 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
             status = 404 if "Repo not found or private" in err else 502
             if "rate limit" in err.lower():
                 status = 429
-            _log_request("/evidence", status, start, llm_calls)
+            _log_request("/api/evidence", status, start, llm_calls)
             raise HTTPException(status_code=status, detail=err)
 
         raw_report = score_repo(data)
@@ -270,22 +312,22 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
     except HTTPException:
         raise
     except RateLimitError as exc:
-        _log_request("/evidence", 429, start, llm_calls, error_type=exc.__class__.__name__)
+        _log_request("/api/evidence", 429, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=429,
             detail="AI provider rate limit hit. Please wait a moment and try again.",
         ) from exc
     except (APIError, ValidationError, RuntimeError) as exc:
-        _log_request("/evidence", 502, start, llm_calls, error_type=exc.__class__.__name__)
+        _log_request("/api/evidence", 502, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=502,
             detail="AI service returned an error. Please try again.",
         ) from exc
     except Exception as exc:
-        _log_request("/evidence", 500, start, llm_calls, error_type=exc.__class__.__name__)
+        _log_request("/api/evidence", 500, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(status_code=500, detail="Internal server error.") from exc
 
-    _log_request("/evidence", 200, start, llm_calls)
+    _log_request("/api/evidence", 200, start, llm_calls)
     return {
         "repo": report.repo,
         "areas": [area.model_dump() for area in report.areas],
@@ -293,6 +335,10 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
         "questions": [q.model_dump() for q in questions],
         "questions_dropped": questions_dropped,
     }
+
+
+if os.path.isdir(FRONTEND_DIST):
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
 
 
 if __name__ == "__main__":
