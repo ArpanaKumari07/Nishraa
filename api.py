@@ -664,6 +664,9 @@ def delete_history(item_id: int, user: dict = Depends(get_current_user)) -> dict
 
 @app.get("/jobs")
 @app.get("/repo")
+@app.get("/login")
+@app.get("/signup")
+@app.get("/history")
 def spa_routes():
     index_path = os.path.join(FRONTEND_DIST, "index.html")
     if os.path.isfile(index_path):

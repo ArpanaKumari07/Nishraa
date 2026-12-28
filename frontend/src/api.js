@@ -11,10 +11,12 @@ export function githubLineUrl(repo, filePath, start, end) {
 
 function friendlyError(status, detail) {
   if (status === 400) return detail || "Please check your PDF file (must be a valid PDF under 5 MB).";
+  if (status === 401) return detail || "Please log in to continue.";
+  if (status === 409) return detail || "An account with this email already exists.";
   if (status === 422) return detail || "Please check your input and try again.";
   if (status === 429) return detail || "Rate limit reached. Please wait a bit and try again.";
   if (status === 502) return "The AI or GitHub service is busy right now. Please try again.";
-  if (status === 503) return detail || "The job database is unavailable right now. Please try again.";
+  if (status === 503) return detail || "The database is unavailable right now. Please try again.";
   if (status >= 500) return "Something went wrong on the server. Please try again.";
   return detail || `Request failed (${status}).`;
 }
@@ -22,14 +24,11 @@ function friendlyError(status, detail) {
 export async function apiRequest(path, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const headers = {
-    ...(options.headers || {}),
-  };
 
   try {
     const resp = await fetch(path, {
       ...options,
-      headers,
+      credentials: "same-origin",
       signal: controller.signal,
     });
     let body = null;
@@ -39,7 +38,9 @@ export async function apiRequest(path, options = {}) {
       body = null;
     }
     if (!resp.ok) {
-      throw new Error(friendlyError(resp.status, body?.detail));
+      const err = new Error(friendlyError(resp.status, body?.detail));
+      err.status = resp.status;
+      throw err;
     }
     return body;
   } catch (err) {

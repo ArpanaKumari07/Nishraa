@@ -447,21 +447,19 @@ def test_quote_verification_in_api() -> None:
 
 
 def test_spa_routes_with_and_without_dist(tmp_path) -> None:
-    # When frontend/dist does not exist, /jobs and /repo return 404.
+    # When frontend/dist does not exist, SPA routes return 404.
     with patch.object(api, "FRONTEND_DIST", str(tmp_path / "missing_dist")):
-        assert client.get("/jobs").status_code == 404
-        assert client.get("/repo").status_code == 404
-        assert client.get("/api/unknown").status_code == 404
+        for path in ("/jobs", "/repo", "/login", "/signup", "/history", "/api/unknown"):
+            assert client.get(path).status_code == 404
 
-    # When frontend/dist/index.html exists, /jobs and /repo return it, while unknown paths return 404.
+    # When frontend/dist/index.html exists, SPA routes return it, while unknown paths return 404.
     dist_dir = tmp_path / "dist"
     dist_dir.mkdir()
     (dist_dir / "index.html").write_text("<html><body>Nishraa</body></html>", encoding="utf-8")
     with patch.object(api, "FRONTEND_DIST", str(dist_dir)):
-        r_jobs = client.get("/jobs")
-        r_repo = client.get("/repo")
-        assert r_jobs.status_code == 200 and "Nishraa" in r_jobs.text
-        assert r_repo.status_code == 200 and "Nishraa" in r_repo.text
+        for path in ("/jobs", "/repo", "/login", "/signup", "/history"):
+            r = client.get(path)
+            assert r.status_code == 200 and "Nishraa" in r.text
         assert client.get("/api/unknown").status_code == 404
         assert client.get("/nonexistent-file.js").status_code == 404
 
