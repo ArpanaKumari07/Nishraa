@@ -18,3 +18,11 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS jobs_text_idx ON jobs USING GIN (search_text);
 -- Fast "closest meaning" search
 CREATE INDEX IF NOT EXISTS jobs_vec_idx ON jobs USING hnsw (embedding vector_cosine_ops);
+
+CREATE TABLE IF NOT EXISTS users (
+    id            BIGSERIAL PRIMARY KEY,
+    name          TEXT NOT NULL,
+    email         TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);

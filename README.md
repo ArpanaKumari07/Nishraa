@@ -37,6 +37,8 @@ On Mac or Linux, use `.venv/bin/python`.
 
 ## Running the tests
 
+Tests automatically use a separate `fitproof_test` database (never your main `fitproof` database).
+
 ```powershell
 .venv\Scripts\python -m pytest tests/
 ```

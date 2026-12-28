@@ -25,6 +25,8 @@ def reset_rate_limits() -> None:
     """Clear in-memory rate limit buckets before each test."""
     api._global_hits.clear()
     api._visitor_hits.clear()
+    api._signup_hits.clear()
+    api._login_fails.clear()
 
 
 def _make_text_pdf_bytes(text: str) -> bytes:
@@ -423,3 +425,151 @@ def test_spa_routes_with_and_without_dist(tmp_path) -> None:
         assert r_repo.status_code == 200 and "Nishraa" in r_repo.text
         assert client.get("/api/unknown").status_code == 404
         assert client.get("/nonexistent-file.js").status_code == 404
+
+
+def test_signup_login_me_logout_and_password_never_in_errors() -> None:
+    # 1. 422 validation error must never echo the password.
+    secret_pw = "MySecretPass123!"
+    r_bad = client.post(
+        "/api/auth/signup",
+        json={"name": "", "email": "alice@example.com", "password": secret_pw},
+    )
+    assert r_bad.status_code == 422
+    assert secret_pw not in r_bad.text
+
+    # 2. Signup sets HttpOnly session cookie (no token in JSON, no Max-Age).
+    r_up = client.post(
+        "/api/auth/signup",
+        json={"name": "Alice", "email": "Alice@Example.com", "password": secret_pw},
+    )
+    assert r_up.status_code == 200
+    assert r_up.json() == {"id": 1, "name": "Alice", "email": "alice@example.com"}
+    assert "access_token" not in r_up.json()
+    set_cookie = r_up.headers.get("set-cookie", "")
+    assert "HttpOnly" in set_cookie and "SameSite=lax" in set_cookie
+    assert "Max-Age" not in set_cookie
+
+    # 3. /api/auth/me works with the cookie.
+    r_me = client.get("/api/auth/me")
+    assert r_me.status_code == 200
+    assert r_me.json() == {"id": 1, "name": "Alice", "email": "alice@example.com"}
+
+    # 4. Duplicate email (case-insensitive) returns 409.
+    r_dup = client.post(
+        "/api/auth/signup",
+        json={"name": "Alice 2", "email": "alice@example.com", "password": secret_pw},
+    )
+    assert r_dup.status_code == 409
+
+    # 5. Logout clears cookie and /api/auth/me returns 401.
+    assert client.post("/api/auth/logout").status_code == 200
+    assert client.get("/api/auth/me").status_code == 401
+
+    # 6. Wrong email and wrong password return the exact same 401 message.
+    r_bad_email = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": secret_pw},
+    )
+    r_bad_pw = client.post(
+        "/api/auth/login",
+        json={"email": "alice@example.com", "password": "wrong-password"},
+    )
+    assert r_bad_email.status_code == 401 and r_bad_pw.status_code == 401
+    assert r_bad_email.json()["detail"] == "Email or password is incorrect"
+    assert r_bad_pw.json()["detail"] == "Email or password is incorrect"
+
+    # 7. Valid login succeeds.
+    r_ok = client.post(
+        "/api/auth/login",
+        json={"email": "alice@example.com", "password": secret_pw},
+    )
+    assert r_ok.status_code == 200
+    assert client.get("/api/auth/me").status_code == 200
+
+
+def test_auth_rate_limits_and_bad_tokens() -> None:
+    import datetime as dt
+    import jwt
+    import auth
+
+    # 1. Expired token gives 401.
+    expired = jwt.encode(
+        {"sub": "1", "exp": dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)},
+        auth.get_jwt_secret(),
+        algorithm="HS256",
+    )
+    client.cookies.set(auth.COOKIE_NAME, expired)
+    assert client.get("/api/auth/me").status_code == 401
+
+    # 2. Unexpired token with tampered signature gives 401.
+    valid = auth.create_access_token(1)
+    tampered = valid[:-1] + ("A" if valid[-1] != "A" else "B")
+    client.cookies.set(auth.COOKIE_NAME, tampered)
+    assert client.get("/api/auth/me").status_code == 401
+
+    # 3. Unexpired token signed with another secret gives 401.
+    other_secret_token = jwt.encode(
+        {"sub": "1", "exp": dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)},
+        "another-secret-key-at-least-32-chars-long",
+        algorithm="HS256",
+    )
+    client.cookies.set(auth.COOKIE_NAME, other_secret_token)
+    assert client.get("/api/auth/me").status_code == 401
+
+    # 4. Token with no exp claim gives 401.
+    no_exp = jwt.encode({"sub": "1"}, auth.get_jwt_secret(), algorithm="HS256")
+    client.cookies.set(auth.COOKIE_NAME, no_exp)
+    assert client.get("/api/auth/me").status_code == 401
+    client.cookies.clear()
+
+    # 5. Concurrent wrong logins: at most 5 get 401, the rest get 429.
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        futures = [
+            pool.submit(
+                TestClient(api.app).post,
+                "/api/auth/login",
+                json={"email": "race@y.com", "password": "bad"},
+            )
+            for _ in range(20)
+        ]
+        codes = [f.result().status_code for f in futures]
+    assert len(codes) == 20
+    assert codes.count(401) <= 5
+    assert codes.count(429) == 20 - codes.count(401)
+
+    # 6. NUL character in name or email returns 422.
+    assert client.post(
+        "/api/auth/signup",
+        json={"name": "Bad\x00Name", "email": "nul@example.com", "password": "Password123!"},
+    ).status_code == 422
+    assert client.post(
+        "/api/auth/signup",
+        json={"name": "Good", "email": "nul\x00@example.com", "password": "Password123!"},
+    ).status_code == 422
+
+    # 7. Max 5 signups per IP -> 6th returns 429.
+    for i in range(5):
+        r = client.post(
+            "/api/auth/signup",
+            json={"name": f"User {i}", "email": f"u{i}@example.com", "password": "Password123!"},
+        )
+        assert r.status_code == 200
+    r_6th = client.post(
+        "/api/auth/signup",
+        json={"name": "User 6", "email": "u6@example.com", "password": "Password123!"},
+    )
+    assert r_6th.status_code == 429
+
+
+def test_cookie_secure_and_jwt_secret_validation(monkeypatch) -> None:
+    import auth
+
+    monkeypatch.setenv("COOKIE_SECURE", "maybe")
+    with pytest.raises(RuntimeError):
+        auth.get_cookie_secure()
+    monkeypatch.setenv("COOKIE_SECURE", "false")
+    assert auth.get_cookie_secure() is False
+
+    monkeypatch.setenv("JWT_SECRET", "too-short")
+    with pytest.raises(RuntimeError):
+        auth.get_jwt_secret()

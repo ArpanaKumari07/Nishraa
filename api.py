@@ -1,4 +1,5 @@
-"""FastAPI backend for Nishraa: job matching, GitHub evidence, and static React serving."""
+"""FastAPI backend for Nishraa: auth, job matching, GitHub evidence, and static React serving."""
+from contextlib import asynccontextmanager
 import logging
 import os
 import re
@@ -7,15 +8,27 @@ import time
 
 import psycopg
 import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from openai import APIError, RateLimitError
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from starlette.formparsers import MultiPartParser
 
 from agent import inspect_repo
+from auth import (
+    COOKIE_NAME,
+    DUMMY_HASH,
+    create_access_token,
+    get_cookie_secure,
+    get_current_user,
+    hash_password,
+    validate_auth_config,
+    verify_password,
+)
 from candidate_profile import extract_profile, read_resume
+from common import get_conn
 from evidence import score_repo, verify_report
 from match import search_with_dealbreakers
 from questions import generate_questions, verify_questions
@@ -33,6 +46,11 @@ MultiPartParser.spool_max_size = MAX_REQUEST_BYTES
 VISITOR_LIMIT_PER_HOUR = 10
 GLOBAL_LIMIT_PER_HOUR = 60
 RATE_WINDOW_SECONDS = 3600
+SIGNUP_LIMIT_PER_HOUR = 5
+LOGIN_FAIL_LIMIT = 5
+LOGIN_FAIL_WINDOW_SECONDS = 900
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("job_match_api")
@@ -40,12 +58,32 @@ logger = logging.getLogger("job_match_api")
 _rate_lock = threading.Lock()
 _visitor_hits: dict[str, list[float]] = {}
 _global_hits: list[float] = []
+_signup_hits: dict[str, list[float]] = {}
+_login_fails: dict[str, list[float]] = {}
 
-app = FastAPI(title="Nishraa API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    validate_auth_config()
+    yield
+
+
+app = FastAPI(title="Nishraa API", lifespan=lifespan)
 
 
 class EvidenceRequest(BaseModel):
     repo: str
+
+
+class SignupRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
 
 
 @app.middleware("http")
@@ -64,15 +102,73 @@ async def check_post_content_length(request: Request, call_next):
     return await call_next(request)
 
 
+@app.exception_handler(RequestValidationError)
+def validation_exception_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    # Never echo raw input values so passwords cannot appear in 422 error responses.
+    fields = []
+    for err in exc.errors():
+        loc = err.get("loc") or []
+        if loc:
+            fields.append(str(loc[-1]))
+    detail = "Invalid input for: " + ", ".join(dict.fromkeys(fields)) if fields else "Invalid input."
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
 @app.exception_handler(Exception)
 def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     logger.error("endpoint=%s status=500 error_type=%s", request.url.path, exc.__class__.__name__)
     return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
-def _prune(timestamps: list[float], now: float) -> list[float]:
-    cutoff = now - RATE_WINDOW_SECONDS
+def _prune(timestamps: list[float], now: float, window: int = RATE_WINDOW_SECONDS) -> list[float]:
+    cutoff = now - window
     return [ts for ts in timestamps if ts > cutoff]
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _check_signup_limit(ip: str) -> None:
+    now = time.monotonic()
+    with _rate_lock:
+        hits = _prune(_signup_hits.get(ip, []), now, RATE_WINDOW_SECONDS)
+        if len(hits) >= SIGNUP_LIMIT_PER_HOUR:
+            _signup_hits[ip] = hits
+            raise HTTPException(
+                status_code=429,
+                detail="Too many signup attempts. Please try again later.",
+            )
+        hits.append(now)
+        _signup_hits[ip] = hits
+
+
+def _acquire_login_slot(key: str) -> float:
+    """Atomically check and record a login attempt inside the lock before password verification."""
+    now = time.monotonic()
+    with _rate_lock:
+        hits = _prune(_login_fails.get(key, []), now, LOGIN_FAIL_WINDOW_SECONDS)
+        if len(hits) >= LOGIN_FAIL_LIMIT:
+            _login_fails[key] = hits
+            raise HTTPException(
+                status_code=429,
+                detail="Too many failed login attempts. Please try again in 15 minutes.",
+            )
+        hits.append(now)
+        _login_fails[key] = hits
+    return now
+
+
+def _release_login_slot(key: str, ts: float) -> None:
+    with _rate_lock:
+        hits = _login_fails.get(key, [])
+        if ts in hits:
+            hits.remove(ts)
+
+
+def _clear_login_fails(key: str) -> None:
+    with _rate_lock:
+        _login_fails.pop(key, None)
 
 
 def _check_rate_limit(visitor_id: str) -> None:
@@ -185,6 +281,127 @@ def partition_verdicts(verdicts: list, jobs: list[dict]) -> tuple[list[dict], li
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True}
+
+
+@app.post("/api/auth/signup")
+def signup(request: Request, body: SignupRequest, response: Response) -> dict:
+    start = time.perf_counter()
+    if "\x00" in body.name or "\x00" in body.email:
+        _log_request("/api/auth/signup", 422, start, 0)
+        raise HTTPException(status_code=422, detail="NUL characters are not allowed.")
+    name = body.name.strip()
+    email = body.email.strip().lower()
+    if not name or not EMAIL_PATTERN.match(email):
+        _log_request("/api/auth/signup", 422, start, 0)
+        raise HTTPException(status_code=422, detail="Please enter a valid name and email.")
+
+    try:
+        _check_signup_limit(_client_ip(request))
+    except HTTPException as exc:
+        _log_request("/api/auth/signup", exc.status_code, start, 0)
+        raise
+
+    pw_hash = hash_password(body.password)
+    try:
+        with get_conn() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO users (name, email, password_hash)
+                VALUES (%s, %s, %s)
+                RETURNING id, name, email
+                """,
+                (name, email, pw_hash),
+            ).fetchone()
+    except psycopg.errors.UniqueViolation as exc:
+        _log_request("/api/auth/signup", 409, start, 0)
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email already exists.",
+        ) from exc
+    except psycopg.Error as exc:
+        _log_request("/api/auth/signup", 503, start, 0, error_type=exc.__class__.__name__)
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable. Please try again later.",
+        ) from exc
+
+    token = create_access_token(row[0])
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=get_cookie_secure(),
+    )
+    _log_request("/api/auth/signup", 200, start, 0)
+    return {"id": row[0], "name": row[1], "email": row[2]}
+
+
+@app.post("/api/auth/login")
+def login(request: Request, body: LoginRequest, response: Response) -> dict:
+    start = time.perf_counter()
+    if "\x00" in body.email:
+        _log_request("/api/auth/login", 422, start, 0)
+        raise HTTPException(status_code=422, detail="NUL characters are not allowed.")
+    email = body.email.strip().lower()
+    fail_key = f"{email}|{_client_ip(request)}"
+
+    try:
+        attempt_ts = _acquire_login_slot(fail_key)
+    except HTTPException as exc:
+        _log_request("/api/auth/login", exc.status_code, start, 0)
+        raise
+
+    try:
+        with get_conn() as conn:
+            row = conn.execute(
+                "SELECT id, name, email, password_hash FROM users WHERE email = %s",
+                (email,),
+            ).fetchone()
+    except psycopg.Error as exc:
+        _release_login_slot(fail_key, attempt_ts)
+        _log_request("/api/auth/login", 503, start, 0, error_type=exc.__class__.__name__)
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable. Please try again later.",
+        ) from exc
+
+    if not row:
+        verify_password(body.password, DUMMY_HASH)
+        _log_request("/api/auth/login", 401, start, 0)
+        raise HTTPException(status_code=401, detail="Email or password is incorrect")
+
+    if not verify_password(body.password, row[3]):
+        _log_request("/api/auth/login", 401, start, 0)
+        raise HTTPException(status_code=401, detail="Email or password is incorrect")
+
+    _clear_login_fails(fail_key)
+    token = create_access_token(row[0])
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=get_cookie_secure(),
+    )
+    _log_request("/api/auth/login", 200, start, 0)
+    return {"id": row[0], "name": row[1], "email": row[2]}
+
+
+@app.post("/api/auth/logout")
+def logout(response: Response) -> dict:
+    response.delete_cookie(
+        key=COOKIE_NAME,
+        httponly=True,
+        samesite="lax",
+        secure=get_cookie_secure(),
+    )
+    return {"ok": True}
+
+
+@app.get("/api/auth/me")
+def auth_me(user: dict = Depends(get_current_user)) -> dict:
+    return {"id": user["id"], "name": user["name"], "email": user["email"]}
 
 
 @app.post("/api/match")
