@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    FASTEMBED_CACHE_PATH=/app/models
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt \
+    && useradd --create-home appuser \
+    && mkdir -p /app/models \
+    && chown appuser:appuser /app/models
+
+USER appuser
+
+# Pre-download the embedding model as appuser so runtime is fast and never duplicates files via chown -R.
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='sentence-transformers/all-MiniLM-L6-v2')"
+
+COPY --chown=appuser:appuser . .

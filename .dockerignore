@@ -1,0 +1,13 @@
+.env
+.venv
+data
+.git
+__pycache__
+*.pyc
+*.ipynb
+*.pdf
+*.htm
+eval
+AGENTS.md
+BLOCK-*.md
+.pytest_cache
