@@ -103,3 +103,10 @@ def get_current_user(request: Request) -> dict:
     if not row:
         raise HTTPException(status_code=401, detail="Not authenticated.")
     return {"id": row[0], "name": row[1], "email": row[2]}
+
+
+def get_optional_user(request: Request) -> dict | None:
+    """Return user dict if cookie is present and valid, None if no cookie, or 401 if invalid."""
+    if not request.cookies.get(COOKIE_NAME):
+        return None
+    return get_current_user(request)

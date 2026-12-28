@@ -1,14 +1,5 @@
 const TIMEOUT_MS = 180_000;
 
-function getVisitorId() {
-  let id = sessionStorage.getItem("nishraa_visitor_id");
-  if (!id) {
-    id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-    sessionStorage.setItem("nishraa_visitor_id", id);
-  }
-  return id;
-}
-
 export function githubLineUrl(repo, filePath, start, end) {
   const encodedPath = filePath
     .replace(/^\/+/, "")
@@ -33,7 +24,6 @@ export async function apiRequest(path, options = {}) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const headers = {
     ...(options.headers || {}),
-    "X-Visitor-Id": getVisitorId(),
   };
 
   try {

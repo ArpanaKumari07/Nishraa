@@ -1,6 +1,5 @@
 """Streamlit UI for resume job matching and GitHub repository evidence."""
 import os
-import uuid
 from urllib.parse import quote
 
 import requests
@@ -9,12 +8,6 @@ import streamlit as st
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
 REQUEST_TIMEOUT = 180
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-
-
-def get_visitor_id() -> str:
-    if "visitor_id" not in st.session_state:
-        st.session_state["visitor_id"] = uuid.uuid4().hex
-    return st.session_state["visitor_id"]
 
 
 def esc(text: str | None) -> str:
@@ -168,7 +161,7 @@ def main() -> None:
     st.set_page_config(page_title="Job Match & GitHub Evidence", layout="centered")
     st.title("Job Match & GitHub Evidence")
 
-    headers = {"X-Visitor-Id": get_visitor_id()}
+    headers = {}
     tab_jobs, tab_repo = st.tabs(["Find jobs", "Check a GitHub repo"])
     with tab_jobs:
         render_find_jobs_tab(headers)

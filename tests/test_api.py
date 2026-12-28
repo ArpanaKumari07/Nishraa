@@ -22,11 +22,13 @@ client = TestClient(api.app)
 
 @pytest.fixture(autouse=True)
 def reset_rate_limits() -> None:
-    """Clear in-memory rate limit buckets before each test."""
+    """Clear in-memory rate limit buckets and client cookies before each test."""
     api._global_hits.clear()
-    api._visitor_hits.clear()
+    api._user_hits.clear()
+    api._guest_hits.clear()
     api._signup_hits.clear()
     api._login_fails.clear()
+    client.cookies.clear()
 
 
 def _make_text_pdf_bytes(text: str) -> bytes:
@@ -165,7 +167,6 @@ def test_database_error_returns_503() -> None:
             "/api/match",
             files={"file": ("resume.pdf", buf.getvalue(), "application/pdf")},
             data={"wishes": "backend intern"},
-            headers={"X-Visitor-Id": "pytest-db"},
         )
     assert resp.status_code == 503
 
@@ -187,24 +188,65 @@ def test_concurrent_evidence_calls_and_verbose_false() -> None:
         patch.object(api, "score_repo", return_value=fake_report),
     ):
         with ThreadPoolExecutor(max_workers=2) as pool:
-            f1 = pool.submit(client.post, "/api/evidence", json={"repo": "a/b"}, headers={"X-Visitor-Id": "conc-a"})
-            f2 = pool.submit(client.post, "/api/evidence", json={"repo": "a/b"}, headers={"X-Visitor-Id": "conc-b"})
+            f1 = pool.submit(client.post, "/api/evidence", json={"repo": "a/b"})
+            f2 = pool.submit(client.post, "/api/evidence", json={"repo": "a/b"})
             assert f1.result().status_code == 200
             assert f2.result().status_code == 200
         assert mock_inspect.call_args.kwargs == {"verbose": False}
 
 
 def test_rate_limit_returns_429() -> None:
+    # 1. Bad input (422) must not consume a guest's 2 daily tries.
+    assert client.post("/api/evidence", json={"repo": "badrepo"}).status_code == 422
+    assert client.post("/api/evidence", json={"repo": "badrepo"}).status_code == 422
+
+    # 2. Invalid/expired cookie gives 401 before any AI call.
+    client.cookies.set("access_token", "invalid.jwt.token")
+    with patch.object(api, "inspect_repo", side_effect=AssertionError("Should not run!")):
+        assert client.post("/api/evidence", json={"repo": "a/b"}).status_code == 401
+    client.cookies.clear()
+
+    # 3. Guest gets 2 evidence tries per day, 3rd returns 429.
     with patch.object(
         api,
         "inspect_repo",
         return_value={"repo": "a/b", "error": "Error: Repo not found or private (a/b).", "llm_calls": 0},
     ):
-        codes = [
-            client.post("/api/evidence", json={"repo": "a/b"}, headers={"X-Visitor-Id": "pytest-rl"}).status_code
-            for _ in range(11)
+        guest_ev = [client.post("/api/evidence", json={"repo": "a/b"}).status_code for _ in range(3)]
+    assert guest_ev == [404, 404, 429]
+
+    # 4. Guest still has 2 separate match tries per day, 3rd returns 429.
+    dummy_profile = Profile(
+        skills=["Python"], years_experience=0, roles_wanted=["intern"],
+        locations=[], remote_only=True, dealbreakers=[], summary="Student.",
+    )
+    pdf_bytes = _make_text_pdf_bytes("Computer Science student skilled in Python and SQL.")
+    with (
+        patch.object(api, "extract_profile", return_value=dummy_profile),
+        patch.object(api, "search_with_dealbreakers", return_value=([], [])),
+    ):
+        guest_m = [
+            client.post(
+                "/api/match",
+                files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
+                data={"wishes": "backend intern"},
+            ).status_code
+            for _ in range(3)
         ]
-    assert codes == [404] * 10 + [429]
+    assert guest_m == [200, 200, 429]
+
+    # 5. Logged-in user gets 10 requests/hour, 11th returns 429.
+    assert client.post(
+        "/api/auth/signup",
+        json={"name": "User", "email": "limituser@example.com", "password": "Password123!"},
+    ).status_code == 200
+    with patch.object(
+        api,
+        "inspect_repo",
+        return_value={"repo": "a/b", "error": "Error: Repo not found or private (a/b).", "llm_calls": 0},
+    ):
+        user_codes = [client.post("/api/evidence", json={"repo": "a/b"}).status_code for _ in range(11)]
+    assert user_codes == [404] * 10 + [429]
 
 
 def test_editing_locked_vs_password_protected_pdf() -> None:
@@ -290,7 +332,6 @@ def test_set_aside_reasons_and_duplicate_verdicts() -> None:
             "/api/match",
             files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
             data={"wishes": "backend intern"},
-            headers={"X-Visitor-Id": "pytest-aside"},
         )
     assert resp.status_code == 200
     data = resp.json()
@@ -332,7 +373,6 @@ def test_all_jobs_removed_by_dealbreakers() -> None:
             "/api/match",
             files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
             data={"wishes": "backend intern"},
-            headers={"X-Visitor-Id": "pytest-all-db"},
         )
     assert resp.status_code == 200
     data = resp.json()
@@ -397,7 +437,6 @@ def test_quote_verification_in_api() -> None:
             "/api/match",
             files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
             data={"wishes": "python intern"},
-            headers={"X-Visitor-Id": "pytest-quote"},
         )
     assert resp.status_code == 200
     by_id = {m["job_id"]: m for m in resp.json()["matches"]}
@@ -573,3 +612,117 @@ def test_cookie_secure_and_jwt_secret_validation(monkeypatch) -> None:
     monkeypatch.setenv("JWT_SECRET", "too-short")
     with pytest.raises(RuntimeError):
         auth.get_jwt_secret()
+
+
+def test_saved_history_privacy_and_isolation() -> None:
+    import os
+
+    # 1. Guest has no history access.
+    assert client.get("/api/history").status_code == 401
+
+    # 2. User A signs up and runs /api/match (nothing private saved in DB).
+    assert client.post(
+        "/api/auth/signup",
+        json={"name": "User A", "email": "a@example.com", "password": "Password123!"},
+    ).status_code == 200
+    dummy_profile = Profile(
+        skills=["Python"], years_experience=0, roles_wanted=["intern"],
+        locations=[], remote_only=True, dealbreakers=[], summary="Private resume summary.",
+    )
+    fake_jobs = [
+        {"id": 10, "title": "Python Intern", "company": "Acme", "location": "Remote", "remote": True, "description": "Python"}
+    ]
+    fake_verdicts = [
+        JobVerdict(job_id=0, score=9, level_fits=True, why_it_fits="Fit.", quote="Python", what_to_check="Check.")
+    ]
+    pdf_bytes = _make_text_pdf_bytes("Secret Resume Name and Phone 555-1234 Python SQL FastAPI Docker.")
+    with (
+        patch.object(api, "extract_profile", return_value=dummy_profile),
+        patch.object(api, "search_with_dealbreakers", return_value=(fake_jobs, [])),
+        patch.object(api, "rerank", return_value=fake_verdicts),
+    ):
+        r_m = client.post(
+            "/api/match",
+            files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
+            data={"wishes": "secret wishes"},
+        )
+    assert r_m.status_code == 200
+
+    # Verify saved_results contains only matches + set_aside (no profile, wishes, or resume text).
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        saved_row = conn.execute("SELECT type, result FROM saved_results").fetchone()
+    assert saved_row[0] == "match"
+    assert set(saved_row[1].keys()) == {"matches", "set_aside"}
+    saved_json_str = str(saved_row[1])
+    assert "Secret Resume Name" not in saved_json_str
+    assert "secret wishes" not in saved_json_str
+    assert "Private resume summary" not in saved_json_str
+
+    # 3. Saving failure still returns 200 to the user.
+    fake_report = Report(
+        repo="a/b",
+        areas=[AreaScore(area=a, score=None, evidence=[], summary="Not enough evidence.") for a in ("design", "edge_cases", "tests", "docs")],
+    )
+    with (
+        patch.object(api, "inspect_repo", return_value={"repo": "a/b", "read_files": {}, "file_texts": {}, "error": None, "llm_calls": 1}),
+        patch.object(api, "score_repo", return_value=fake_report),
+        patch.object(api, "get_conn", side_effect=psycopg.OperationalError("save failed")),
+    ):
+        r_ev_fail_save = client.post("/api/evidence", json={"repo": "a/b"})
+    assert r_ev_fail_save.status_code == 200
+
+    # 4. User B signs up and saves an evidence report.
+    assert client.post(
+        "/api/auth/signup",
+        json={"name": "User B", "email": "b@example.com", "password": "Password123!"},
+    ).status_code == 200
+    with (
+        patch.object(api, "inspect_repo", return_value={"repo": "b/repo", "read_files": {}, "file_texts": {}, "error": None, "llm_calls": 1}),
+        patch.object(api, "score_repo", return_value=fake_report),
+    ):
+        assert client.post("/api/evidence", json={"repo": "b/repo"}).status_code == 200
+
+    hist_b = client.get("/api/history").json()["items"]
+    assert len(hist_b) == 1
+    b_item_id = hist_b[0]["id"]
+
+    # 5. Log back in as User A: cannot see or delete User B's item (same 404 as missing ID).
+    assert client.post(
+        "/api/auth/login",
+        json={"email": "a@example.com", "password": "Password123!"},
+    ).status_code == 200
+    hist_a = client.get("/api/history").json()["items"]
+    assert len(hist_a) == 1 and hist_a[0]["type"] == "match"
+    a_item_id = hist_a[0]["id"]
+
+    r_del_b = client.delete(f"/api/history/{b_item_id}")
+    r_del_missing = client.delete("/api/history/999999")
+    assert r_del_b.status_code == 404 and r_del_missing.status_code == 404
+    assert r_del_b.json() == r_del_missing.json()
+
+    # User A can delete their own item.
+    assert client.delete(f"/api/history/{a_item_id}").status_code == 200
+    assert client.get("/api/history").json()["items"] == []
+
+
+def test_failed_ai_refunds_guest_try_but_keeps_global_limit(monkeypatch) -> None:
+    monkeypatch.setattr(api, "GLOBAL_LIMIT_PER_HOUR", 3)
+    fake_report = Report(
+        repo="a/b",
+        areas=[AreaScore(area=a, score=None, evidence=[], summary="Not enough evidence.") for a in ("design", "edge_cases", "tests", "docs")],
+    )
+
+    # Two 502 AI failures must refund the guest's tries, but still count toward global limit (2/3 used).
+    with patch.object(api, "inspect_repo", side_effect=RuntimeError("AI down")):
+        assert client.post("/api/evidence", json={"repo": "a/b"}).status_code == 502
+        assert client.post("/api/evidence", json={"repo": "a/b"}).status_code == 502
+
+    # Guest can still succeed on the 3rd request (global 3/3), then 4th is blocked by global limit (429).
+    with (
+        patch.object(api, "inspect_repo", return_value={"repo": "a/b", "read_files": {}, "file_texts": {}, "error": None, "llm_calls": 1}),
+        patch.object(api, "score_repo", return_value=fake_report),
+    ):
+        assert client.post("/api/evidence", json={"repo": "a/b"}).status_code == 200
+        r_4th = client.post("/api/evidence", json={"repo": "a/b"})
+        assert r_4th.status_code == 429
+        assert "Global" in r_4th.json()["detail"]

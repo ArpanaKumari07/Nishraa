@@ -46,8 +46,8 @@ _ensure_test_database()
 
 @pytest.fixture(autouse=True)
 def clean_test_users() -> None:
-    """Reset users in the *_test database before each test."""
+    """Reset users and saved_results in the *_test database before each test."""
     db_url = os.environ["DATABASE_URL"]
     assert db_url.rsplit("/", 1)[-1].endswith("_test")
     with psycopg.connect(db_url) as conn:
-        conn.execute("TRUNCATE TABLE users RESTART IDENTITY CASCADE")
+        conn.execute("TRUNCATE TABLE saved_results, users RESTART IDENTITY CASCADE")

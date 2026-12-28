@@ -1,5 +1,6 @@
-"""FastAPI backend for Nishraa: auth, job matching, GitHub evidence, and static React serving."""
+"""FastAPI backend for Nishraa: auth, history, job matching, GitHub evidence, and static React serving."""
 from contextlib import asynccontextmanager
+import json
 import logging
 import os
 import re
@@ -23,6 +24,7 @@ from auth import (
     create_access_token,
     get_cookie_secure,
     get_current_user,
+    get_optional_user,
     hash_password,
     validate_auth_config,
     verify_password,
@@ -43,7 +45,9 @@ FRONTEND_DIST = os.path.join("frontend", "dist")
 # Keep multipart uploads up to 6 MB in memory so resumes never touch disk.
 MultiPartParser.spool_max_size = MAX_REQUEST_BYTES
 
-VISITOR_LIMIT_PER_HOUR = 10
+USER_LIMIT_PER_HOUR = 10
+GUEST_DAILY_LIMIT = 2
+GUEST_WINDOW_SECONDS = 86400
 GLOBAL_LIMIT_PER_HOUR = 60
 RATE_WINDOW_SECONDS = 3600
 SIGNUP_LIMIT_PER_HOUR = 5
@@ -56,7 +60,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger("job_match_api")
 
 _rate_lock = threading.Lock()
-_visitor_hits: dict[str, list[float]] = {}
+_user_hits: dict[int, list[float]] = {}
+_guest_hits: dict[tuple[str, str], list[float]] = {}
 _global_hits: list[float] = []
 _signup_hits: dict[str, list[float]] = {}
 _login_fails: dict[str, list[float]] = {}
@@ -171,37 +176,68 @@ def _clear_login_fails(key: str) -> None:
         _login_fails.pop(key, None)
 
 
-def _check_rate_limit(visitor_id: str) -> None:
-    """Enforce per-visitor and global hourly limits in memory."""
+def _acquire_request_slot(user: dict | None, ip: str, kind: str) -> float:
+    """Atomically check and count global + user (hourly) or guest (daily per kind) limits."""
     now = time.monotonic()
     with _rate_lock:
         global _global_hits
-        _global_hits = _prune(_global_hits, now)
+        _global_hits = _prune(_global_hits, now, RATE_WINDOW_SECONDS)
         if len(_global_hits) >= GLOBAL_LIMIT_PER_HOUR:
             raise HTTPException(
                 status_code=429,
                 detail="Global hourly request limit reached. Please try again later.",
             )
 
-        hits = _prune(_visitor_hits.get(visitor_id, []), now)
-        if len(hits) >= VISITOR_LIMIT_PER_HOUR:
-            _visitor_hits[visitor_id] = hits
-            raise HTTPException(
-                status_code=429,
-                detail=f"Rate limit exceeded ({VISITOR_LIMIT_PER_HOUR} requests/hour). Please try again later.",
-            )
+        if user is not None:
+            uid = user["id"]
+            hits = _prune(_user_hits.get(uid, []), now, RATE_WINDOW_SECONDS)
+            if len(hits) >= USER_LIMIT_PER_HOUR:
+                _user_hits[uid] = hits
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Rate limit exceeded ({USER_LIMIT_PER_HOUR} requests/hour). Please try again later.",
+                )
+            hits.append(now)
+            _user_hits[uid] = hits
+        else:
+            key = (ip, kind)
+            hits = _prune(_guest_hits.get(key, []), now, GUEST_WINDOW_SECONDS)
+            if len(hits) >= GUEST_DAILY_LIMIT:
+                _guest_hits[key] = hits
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Guest daily limit reached ({GUEST_DAILY_LIMIT} {kind} checks/day). Log in for higher limits.",
+                )
+            hits.append(now)
+            _guest_hits[key] = hits
 
-        hits.append(now)
-        _visitor_hits[visitor_id] = hits
         _global_hits.append(now)
+    return now
 
 
-def _visitor_key(request: Request) -> str:
-    header_id = (request.headers.get("X-Visitor-Id") or "").strip()
-    if header_id:
-        return f"hdr:{header_id[:64]}"
-    host = request.client.host if request.client else "unknown"
-    return f"ip:{host}"
+def _release_request_slot(user: dict | None, ip: str, kind: str, ts: float) -> None:
+    """Refund a user/guest try after a 429/500/502/503 failure while keeping the global count."""
+    with _rate_lock:
+        if user is not None:
+            hits = _user_hits.get(user["id"], [])
+            if ts in hits:
+                hits.remove(ts)
+        else:
+            hits = _guest_hits.get((ip, kind), [])
+            if ts in hits:
+                hits.remove(ts)
+
+
+def _save_result(user_id: int, kind: str, payload: dict) -> None:
+    """Save a match or evidence result for a logged-in user; log only error type on failure."""
+    try:
+        with get_conn() as conn:
+            conn.execute(
+                "INSERT INTO saved_results (user_id, type, result) VALUES (%s, %s, %s::jsonb)",
+                (user_id, kind, json.dumps(payload)),
+            )
+    except Exception as exc:
+        logger.error("save_result_failed error_type=%s", exc.__class__.__name__)
 
 
 def _log_request(
@@ -441,8 +477,10 @@ def match_resume(
         _log_request("/api/match", 400, start, llm_calls)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    ip = _client_ip(request)
     try:
-        _check_rate_limit(_visitor_key(request))
+        user = get_optional_user(request)
+        slot_ts = _acquire_request_slot(user, ip, "match")
     except HTTPException as exc:
         _log_request("/api/match", exc.status_code, start, llm_calls)
         raise
@@ -452,6 +490,8 @@ def match_resume(
         llm_calls += 1
         jobs, dealbreaker_aside = search_with_dealbreakers(profile, limit=20)
         if not jobs:
+            if user is not None:
+                _save_result(user["id"], "match", {"matches": [], "set_aside": dealbreaker_aside})
             _log_request("/api/match", 200, start, llm_calls)
             return {"profile": profile.model_dump(), "matches": [], "set_aside": dealbreaker_aside}
 
@@ -459,28 +499,34 @@ def match_resume(
         llm_calls += 1
         matches, ai_aside = partition_verdicts(verdicts, jobs)
     except psycopg.Error as exc:
+        _release_request_slot(user, ip, "match", slot_ts)
         _log_request("/api/match", 503, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=503,
             detail="Job database is unavailable. Please try again later.",
         ) from exc
     except RateLimitError as exc:
+        _release_request_slot(user, ip, "match", slot_ts)
         _log_request("/api/match", 429, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=429,
             detail="AI provider rate limit hit. Please wait a moment and try again.",
         ) from exc
     except (APIError, ValidationError, RuntimeError) as exc:
+        _release_request_slot(user, ip, "match", slot_ts)
         _log_request("/api/match", 502, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=502,
             detail="AI service returned an error. Please try again.",
         ) from exc
     except Exception as exc:
+        _release_request_slot(user, ip, "match", slot_ts)
         _log_request("/api/match", 500, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(status_code=500, detail="Internal server error.") from exc
 
     set_aside = dealbreaker_aside + ai_aside
+    if user is not None:
+        _save_result(user["id"], "match", {"matches": matches, "set_aside": set_aside})
     _log_request("/api/match", 200, start, llm_calls)
     return {"profile": profile.model_dump(), "matches": matches, "set_aside": set_aside}
 
@@ -498,8 +544,10 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
             detail="Repository must be in 'owner/name' format.",
         )
 
+    ip = _client_ip(request)
     try:
-        _check_rate_limit(_visitor_key(request))
+        user = get_optional_user(request)
+        slot_ts = _acquire_request_slot(user, ip, "evidence")
     except HTTPException as exc:
         _log_request("/api/evidence", exc.status_code, start, llm_calls)
         raise
@@ -513,6 +561,8 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
             status = 404 if "Repo not found or private" in err else 502
             if "rate limit" in err.lower():
                 status = 429
+            if status in (429, 502):
+                _release_request_slot(user, ip, "evidence", slot_ts)
             _log_request("/api/evidence", status, start, llm_calls)
             raise HTTPException(status_code=status, detail=err)
 
@@ -529,29 +579,87 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
     except HTTPException:
         raise
     except RateLimitError as exc:
+        _release_request_slot(user, ip, "evidence", slot_ts)
         _log_request("/api/evidence", 429, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=429,
             detail="AI provider rate limit hit. Please wait a moment and try again.",
         ) from exc
     except (APIError, ValidationError, RuntimeError) as exc:
+        _release_request_slot(user, ip, "evidence", slot_ts)
         _log_request("/api/evidence", 502, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(
             status_code=502,
             detail="AI service returned an error. Please try again.",
         ) from exc
     except Exception as exc:
+        _release_request_slot(user, ip, "evidence", slot_ts)
         _log_request("/api/evidence", 500, start, llm_calls, error_type=exc.__class__.__name__)
         raise HTTPException(status_code=500, detail="Internal server error.") from exc
 
-    _log_request("/api/evidence", 200, start, llm_calls)
-    return {
+    payload = {
         "repo": report.repo,
         "areas": [area.model_dump() for area in report.areas],
         "evidence_dropped": dropped,
         "questions": [q.model_dump() for q in questions],
         "questions_dropped": questions_dropped,
     }
+    if user is not None:
+        _save_result(user["id"], "evidence", payload)
+    _log_request("/api/evidence", 200, start, llm_calls)
+    return payload
+
+
+@app.get("/api/history")
+def list_history(user: dict = Depends(get_current_user)) -> dict:
+    try:
+        with get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, type, result, created_at
+                FROM saved_results
+                WHERE user_id = %s
+                ORDER BY created_at DESC, id DESC
+                LIMIT 20
+                """,
+                (user["id"],),
+            ).fetchall()
+    except psycopg.Error as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable. Please try again later.",
+        ) from exc
+
+    return {
+        "items": [
+            {
+                "id": row[0],
+                "type": row[1],
+                "result": row[2],
+                "created_at": row[3].isoformat(),
+            }
+            for row in rows
+        ]
+    }
+
+
+@app.delete("/api/history/{item_id}")
+def delete_history(item_id: int, user: dict = Depends(get_current_user)) -> dict:
+    try:
+        with get_conn() as conn:
+            row = conn.execute(
+                "DELETE FROM saved_results WHERE id = %s AND user_id = %s RETURNING id",
+                (item_id, user["id"]),
+            ).fetchone()
+    except psycopg.Error as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable. Please try again later.",
+        ) from exc
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Saved item not found.")
+    return {"ok": True}
 
 
 @app.get("/jobs")
