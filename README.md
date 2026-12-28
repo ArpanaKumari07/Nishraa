@@ -1,6 +1,6 @@
-# Job Match (working name)
+# Nishraa
 
-Finds jobs that fit a person, and shows proof of their skill from their own code.
+Finds jobs that fit a person, explains why with quotes, shows proof of their skill from their GitHub code, and lets logged-in users save their results to History.
 
 ## Start (one command)
 
@@ -10,19 +10,27 @@ Needs Docker Desktop (open and running).
 copy .env.example .env
 ```
 
-Put your `LLM_API_KEY` (and optional `GITHUB_TOKEN`) in `.env`, then start all services:
+Put your `LLM_API_KEY`, `JWT_SECRET`, `COOKIE_SECURE`, and optional `GITHUB_TOKEN` in `.env`:
+
+- `JWT_SECRET`: generate a 32+ character secret with:
+  ```powershell
+  python -c "import secrets; print(secrets.token_urlsafe(32))"
+  ```
+- `COOKIE_SECURE`: set to `false` on localhost, or `true` when serving over HTTPS.
+
+Then start everything:
 
 ```powershell
 docker compose up --build
 ```
 
-Open the web page at **http://localhost:8501** (API runs at `http://127.0.0.1:8000`).
+Open **http://localhost:8000** in your browser.
 
 On Mac or Linux, use `cp` instead of `copy`.
 
 ## Loading jobs (first-time setup)
 
-A brand-new database starts empty. Download `postings.csv` (from `<dataset link — ask owner>`) into `data/postings.csv`, then with `db` running load and embed the jobs once:
+A brand-new database starts empty. Download `postings.csv` from [LinkedIn Job Postings on Kaggle](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) (only `postings.csv` is needed, about 517 MB; Kaggle may ask you to sign in) and place it in `data/postings.csv`, then with `db` running load and embed the jobs once:
 
 ```powershell
 python -m venv .venv
@@ -41,4 +49,10 @@ Tests automatically use a separate `fitproof_test` database (never your main `fi
 
 ```powershell
 .venv\Scripts\python -m pytest tests/
+node --test frontend/src/api.test.js
 ```
+
+## Data credit
+
+- Dataset: LinkedIn Job Postings (2023-2024) by Arsh Koneru, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- This app uses a sample of about 4,900 jobs. These are old postings and may no longer be open; the dataset itself is not included in this repository.

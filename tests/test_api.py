@@ -12,7 +12,6 @@ from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 import api
-import app
 from candidate_profile import Profile, read_resume
 from evidence import AreaScore, Report
 from rerank import JobVerdict
@@ -271,14 +270,6 @@ def test_editing_locked_vs_password_protected_pdf() -> None:
         assert False, "Expected ValueError for password-protected PDF"
     except ValueError as exc:
         assert "password-protected" in str(exc)
-
-
-def test_app_url_encoding_and_markdown_escaping() -> None:
-    assert app.github_line_url("o/r", "dir/my file#1.py", 3, 9) == (
-        "https://github.com/o/r/blob/HEAD/dir/my%20file%231.py#L3-L9"
-    )
-    escaped = app.esc("a $100 [link](x) !img *b* _i_ `code`")
-    assert escaped == r"a \$100 \[link\](x) \!img \*b\* \_i\_ \`code\`"
 
 
 def test_set_aside_reasons_and_duplicate_verdicts() -> None:

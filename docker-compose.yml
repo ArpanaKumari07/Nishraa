@@ -18,7 +18,7 @@ services:
       timeout: 5s
       retries: 10
 
-  api:
+  app:
     image: job-match-app
     build: .
     command: uvicorn api:app --host 0.0.0.0 --port 8000 --no-access-log
@@ -30,16 +30,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
-  ui:
-    image: job-match-app
-    command: streamlit run app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true
-    ports:
-      - "127.0.0.1:8501:8501"
-    environment:
-      API_URL: http://api:8000
-    depends_on:
-      - api
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   dbdata:

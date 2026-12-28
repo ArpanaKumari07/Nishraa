@@ -11,5 +11,6 @@ eval
 AGENTS.md
 BLOCK-*.md
 .pytest_cache
+test_llm.py
 frontend/node_modules
 frontend/dist
