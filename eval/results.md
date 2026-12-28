@@ -22,11 +22,14 @@
 
 ### Helped most (AI nDCG@5 > Hybrid nDCG@5)
 - **data_analyst**: hybrid=0.000 -> hybrid+AI=1.000 (+1.000; returned 5 -> 5, good=1)
+  - Possible reason: hybrid left the good internship out of its top 5, and the AI ranked it 1st.
 - **java_backend**: hybrid=0.000 -> hybrid+AI=1.000 (+1.000; returned 5 -> 4, good=2)
+  - Possible reason: both good jobs were outside hybrid's top 5, and the AI ranked them 1st and 2nd.
 
 ### Did worst (AI nDCG@5 < Hybrid nDCG@5)
 - Only 1 profile got worse:
 - **backend_python**: hybrid=0.387 -> hybrid+AI=0.000 (-0.387; returned 5 -> 1, good=1)
+  - Possible reason: the AI rejected the one job I marked good because it asks for 3-5 years and C/C++/Java, not Python. My label may be too generous here.
 
 ## Limitations
 - Only 10 synthetic profiles were tested.

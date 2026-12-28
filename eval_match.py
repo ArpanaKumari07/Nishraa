@@ -15,6 +15,12 @@ VERSIONS = [
     ("hybrid_ai", "Hybrid + AI"),
 ]
 
+POSSIBLE_REASONS = {
+    "data_analyst": "hybrid left the good internship out of its top 5, and the AI ranked it 1st.",
+    "java_backend": "both good jobs were outside hybrid's top 5, and the AI ranked them 1st and 2nd.",
+    "backend_python": "the AI rejected the one job I marked good because it asks for 3-5 years and C/C++/Java, not Python. My label may be too generous here.",
+}
+
 
 def load_profile_labels(profile_id: str, label_dir: str = LABEL_DIR) -> dict[int, int]:
     """Load and validate 0/1 'good' labels from a profile's CSV using utf-8-sig."""
@@ -188,6 +194,8 @@ def build_report(dataset: dict[str, dict]) -> str:
                 f"- **{d['id']}**: hybrid={d['hybrid_ndcg']:.3f} -> hybrid+AI={d['ai_ndcg']:.3f} "
                 f"(+{d['delta']:.3f}; returned {d['hybrid_n']} -> {d['ai_n']}, good={d['good_n']})"
             )
+            if d["id"] in POSSIBLE_REASONS:
+                lines.append(f"  - Possible reason: {POSSIBLE_REASONS[d['id']]}")
         if len(helped) > 2 and abs(helped[1]["delta"] - helped[2]["delta"]) < 1e-12:
             lines.append("- *(Tie for 2nd place in helped most.)*")
 
@@ -203,6 +211,8 @@ def build_report(dataset: dict[str, dict]) -> str:
                 f"- **{d['id']}**: hybrid={d['hybrid_ndcg']:.3f} -> hybrid+AI={d['ai_ndcg']:.3f} "
                 f"({d['delta']:.3f}; returned {d['hybrid_n']} -> {d['ai_n']}, good={d['good_n']})"
             )
+            if d["id"] in POSSIBLE_REASONS:
+                lines.append(f"  - Possible reason: {POSSIBLE_REASONS[d['id']]}")
         if len(hurt) > 2 and abs(hurt[1]["delta"] - hurt[2]["delta"]) < 1e-12:
             lines.append("- *(Tie for 2nd place in did worst.)*")
 
