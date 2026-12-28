@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/600-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme {
+  --color-bg: #FAFAFA;
+  --color-card: #FFFFFF;
+  --color-border: #EAEAEA;
+  --color-ink: #111111;
+  --color-muted: #5F5F5F;
+  --color-lime: #C6F432;
+  --color-lime-glow: #E4F9A8;
+  --color-lime-tint: #F1FCD0;
+  --color-olive: #3F5A00;
+  --color-bar: #9CCB0E;
+  --color-strong-bg: #E7F6EE;
+  --color-strong-fg: #1F7A4D;
+  --color-fit-bg: #EAF2FD;
+  --color-fit-fg: #2457A6;
+  --color-stretch-bg: #FDF3D7;
+  --color-stretch-fg: #7A4F00;
+  --color-aside-bg: #F2F2F4;
+  --color-aside-fg: #5F5F5F;
+  --color-err-bg: #FDECEC;
+  --color-err-fg: #B42318;
+
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}

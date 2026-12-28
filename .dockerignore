@@ -11,3 +11,5 @@ eval
 AGENTS.md
 BLOCK-*.md
 .pytest_cache
+frontend/node_modules
+frontend/dist

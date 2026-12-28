@@ -8,7 +8,7 @@ import time
 import psycopg
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from openai import APIError, RateLimitError
 from pydantic import BaseModel, ValidationError
@@ -335,6 +335,15 @@ def repo_evidence(request: Request, body: EvidenceRequest) -> dict:
         "questions": [q.model_dump() for q in questions],
         "questions_dropped": questions_dropped,
     }
+
+
+@app.get("/jobs")
+@app.get("/repo")
+def spa_routes():
+    index_path = os.path.join(FRONTEND_DIST, "index.html")
+    if os.path.isfile(index_path):
+        return FileResponse(index_path)
+    raise HTTPException(status_code=404, detail="Not found")
 
 
 if os.path.isdir(FRONTEND_DIST):

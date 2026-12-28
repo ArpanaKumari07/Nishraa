@@ -7,3 +7,5 @@ BLOCK-*.md
 test_llm.py
 *.ipynb
 *.htm
+frontend/node_modules/
+frontend/dist/

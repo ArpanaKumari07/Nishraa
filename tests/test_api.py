@@ -403,3 +403,23 @@ def test_quote_verification_in_api() -> None:
     assert "quote not found" not in by_id[1]["what_to_check"]
     assert by_id[2]["quote"] == ""
     assert "quote not found" in by_id[2]["what_to_check"]
+
+
+def test_spa_routes_with_and_without_dist(tmp_path) -> None:
+    # When frontend/dist does not exist, /jobs and /repo return 404.
+    with patch.object(api, "FRONTEND_DIST", str(tmp_path / "missing_dist")):
+        assert client.get("/jobs").status_code == 404
+        assert client.get("/repo").status_code == 404
+        assert client.get("/api/unknown").status_code == 404
+
+    # When frontend/dist/index.html exists, /jobs and /repo return it, while unknown paths return 404.
+    dist_dir = tmp_path / "dist"
+    dist_dir.mkdir()
+    (dist_dir / "index.html").write_text("<html><body>Nishraa</body></html>", encoding="utf-8")
+    with patch.object(api, "FRONTEND_DIST", str(dist_dir)):
+        r_jobs = client.get("/jobs")
+        r_repo = client.get("/repo")
+        assert r_jobs.status_code == 200 and "Nishraa" in r_jobs.text
+        assert r_repo.status_code == 200 and "Nishraa" in r_repo.text
+        assert client.get("/api/unknown").status_code == 404
+        assert client.get("/nonexistent-file.js").status_code == 404
